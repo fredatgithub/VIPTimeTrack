@@ -13,7 +13,10 @@ public partial class PersonalityDialog : Window
   public HistoricalDate BirthDate { get; private set; } = new();
   public HistoricalDate? DeathDate { get; private set; }
 
-  public PersonalityDialog(UiLanguage language, Personality? personality = null)
+  public PersonalityDialog(
+    UiLanguage language,
+    Personality? personality = null,
+    WikipediaPersonResult? searchResult = null)
   {
     _language = language;
     _isEditing = personality is not null;
@@ -26,6 +29,15 @@ public partial class PersonalityDialog : Window
       DomainTextBox.Text = personality.Domain;
       BirthDatePicker.SetDate(personality.BirthDate);
       DeathDatePicker.SetDate(personality.DeathDate);
+    }
+    else if (searchResult is not null)
+    {
+      var nameParts = searchResult.Label.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+      FirstNameTextBox.Text = nameParts.FirstOrDefault() ?? string.Empty;
+      LastNameTextBox.Text = nameParts.Length > 1 ? nameParts[1] : string.Empty;
+      DomainTextBox.Text = searchResult.Description;
+      BirthDatePicker.SetDate(searchResult.BirthDate);
+      DeathDatePicker.SetDate(searchResult.DeathDate);
     }
     Loaded += (_, _) => FirstNameTextBox.Focus();
   }

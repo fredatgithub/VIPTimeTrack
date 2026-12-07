@@ -2,8 +2,10 @@ using System.IO;
 using System.Globalization;
 using System.Text.Json;
 using System.ComponentModel;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Reflection;
@@ -24,6 +26,7 @@ public partial class MainWindow : Window
   ];
 
   private readonly List<Personality> _personalities = [];
+  private readonly WikipediaPersonSearchService _wikipediaSearchService = new();
   private readonly string _dataPath = System.IO.Path.Combine(AppContext.BaseDirectory, "personalities.json");
   private readonly string _languagePath = System.IO.Path.Combine(AppContext.BaseDirectory, "language.txt");
   private readonly string _windowSettingsPath = System.IO.Path.Combine(AppContext.BaseDirectory, "window-settings.json");
@@ -72,6 +75,11 @@ public partial class MainWindow : Window
     if (dialog.ShowDialog() != true)
       return;
 
+    AddPerson(dialog);
+  }
+
+  private void AddPerson(PersonalityDialog dialog)
+  {
     var personality = new Personality
     {
       FirstName = dialog.FirstName,
@@ -92,6 +100,64 @@ public partial class MainWindow : Window
     var deathCoordinate = Math.Min(dialog.DeathDate?.ToTimelineCoordinate() ?? GetTodayCoordinate(), GetTodayCoordinate());
     var centerYear = (birthCoordinate + deathCoordinate) / 2d;
     Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
+  }
+
+  private async void WikipediaSearch_Click(object sender, RoutedEventArgs e) =>
+    await SearchWikipediaAsync();
+
+  private async void WikipediaSearchTextBox_KeyDown(object sender, KeyEventArgs e)
+  {
+    if (e.Key != Key.Enter)
+      return;
+
+    e.Handled = true;
+    await SearchWikipediaAsync();
+  }
+
+  private async Task SearchWikipediaAsync()
+  {
+    var query = WikipediaSearchTextBox.Text.Trim();
+    if (query.Length == 0)
+    {
+      MessageBox.Show(this, Text("wikiSearchRequired"), Text("wikiResultsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+      WikipediaSearchTextBox.Focus();
+      return;
+    }
+
+    WikipediaSearchButton.IsEnabled = false;
+    WikipediaSearchButtonText.Text = Text("wikiSearching");
+    try
+    {
+      var results = await _wikipediaSearchService.SearchAsync(query, _language);
+      if (results.Count == 0)
+      {
+        MessageBox.Show(this, Text("wikiNoResults"), Text("wikiResultsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+        return;
+      }
+
+      var resultsDialog = new WikipediaSearchResultsDialog(results, _language) { Owner = this };
+      if (resultsDialog.ShowDialog() != true || resultsDialog.SelectedPerson is null)
+        return;
+
+      var dialog = new PersonalityDialog(_language, searchResult: resultsDialog.SelectedPerson) { Owner = this };
+      if (dialog.ShowDialog() == true)
+        AddPerson(dialog);
+    }
+    catch (Exception exception) when (
+      exception is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+    {
+      MessageBox.Show(
+        this,
+        Text("wikiSearchError", exception.Message),
+        Text("wikiResultsTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Error);
+    }
+    finally
+    {
+      WikipediaSearchButton.IsEnabled = true;
+      WikipediaSearchButtonText.Text = Text("wikiSearchButton");
+    }
   }
 
   private void EditPerson(Personality person)
@@ -544,6 +610,9 @@ public partial class MainWindow : Window
   {
     LanguageLabelText.Text = Text("languageLabel");
     LanguageComboBox.ToolTip = Text("languageLabel");
+    WikipediaSearchLabelText.Text = Text("wikiSearchLabel");
+    WikipediaSearchTextBox.ToolTip = Text("wikiSearchPlaceholder");
+    WikipediaSearchButtonText.Text = Text("wikiSearchButton");
     AppSubtitleText.Text = Text("appSubtitle");
     AddPersonText.Text = Text("addPerson");
     MainHeadingText.Text = Text("mainHeading");

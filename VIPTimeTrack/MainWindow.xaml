@@ -4,7 +4,7 @@
         Title="VIPTimeTrack"
         Width="1180"
         Height="760"
-        MinWidth="860"
+        MinWidth="1000"
         MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="#F4F6FA"
@@ -56,15 +56,43 @@
                 <TextBlock Text="TimeTrack of geniuses"
                            Foreground="{StaticResource InkBrush}"
                            FontSize="16"
-                           FontWeight="Bold" Width="700" />
+                           FontWeight="Bold" />
                 <TextBlock x:Name="AppSubtitleText"
                            Text="Une vie, une époque, une histoire."
                            Foreground="{StaticResource MutedBrush}"
                            FontSize="12"
-                           Margin="0,3,0,0" Width="700" />
+                           Margin="0,3,0,0" />
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="WikipediaSearchLabelText"
+                               Text="RECHERCHE WIKIPEDIA"
+                               Foreground="#9AA2B2"
+                               FontSize="9"
+                               FontWeight="Bold"
+                               Margin="1,0,0,4" />
+                    <TextBox x:Name="WikipediaSearchTextBox"
+                             Width="150"
+                             Height="34"
+                             Padding="9,6"
+                             VerticalContentAlignment="Center"
+                             ToolTip="Wikipedia search"
+                             KeyDown="WikipediaSearchTextBox_KeyDown" />
+                </StackPanel>
+                <Button x:Name="WikipediaSearchButton"
+                        Click="WikipediaSearch_Click"
+                        Background="White"
+                        Foreground="#6658D3"
+                        BorderBrush="#DCD9F7"
+                        BorderThickness="1"
+                        Padding="11,8"
+                        Margin="0,10,14,0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand">
+                    <TextBlock x:Name="WikipediaSearchButtonText" Text="Rechercher" />
+                </Button>
                 <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
                     <TextBlock x:Name="LanguageLabelText"
                                Text="LANGUE"

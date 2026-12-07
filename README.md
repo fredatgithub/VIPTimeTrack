@@ -7,6 +7,7 @@ Application WPF pour placer des personnalités sur une frise chronologique.
 - Zoomez avec les boutons `+` et `−`, ou avec `Ctrl` + molette. Les graduations s'adaptent du siècle à l'année.
 - La frise s'arrête à aujourd'hui : aucune graduation future n'est affichée et les vies dépassant cette date sont tronquées.
 - Choisissez Français, anglais, espagnol ou allemand dans le menu de langue ; ce choix est mémorisé.
+- Recherchez une personnalité dans Wikipédia : les dates et le domaine proposés peuvent être vérifiés et corrigés avant l'enregistrement.
 - Faites défiler la frise horizontalement pour parcourir les époques.
 - Les données sont sauvegardées automatiquement dans `personalities.json`, dans le répertoire de l'application.
 - La langue sélectionnée est conservée dans `language.txt`, dans le même répertoire.
@@ -22,6 +23,7 @@ A WPF application for placing notable people on a timeline.
 - Zoom with the `+` and `−` buttons or `Ctrl` + mouse wheel. Tick marks adjust from centuries down to individual years.
 - The timeline ends today: no future ticks are shown, and lifespans extending beyond today are clipped.
 - Choose French, English, Spanish, or German from the language menu; your choice is remembered.
+- Search for a person on Wikipedia; suggested dates and field can be reviewed and corrected before saving.
 - Scroll horizontally to explore different periods.
 - People are saved automatically in `personalities.json` in the application directory.
 - The selected language is stored in `language.txt` in the same directory.
@@ -37,6 +39,7 @@ Aplicación WPF para situar a personas destacadas en una línea de tiempo.
 - Amplía o reduce la escala con los botones `+` y `−` o con `Ctrl` + la rueda del ratón. Las marcas se ajustan desde siglos hasta años.
 - La línea de tiempo termina hoy: no se muestran marcas futuras y los periodos que continúan después de hoy se recortan.
 - Elige francés, inglés, español o alemán en el menú de idioma; la selección se guarda.
+- Busca a una persona en Wikipedia; puedes revisar y corregir las fechas y el ámbito sugeridos antes de guardarlos.
 - Desplázate horizontalmente para explorar distintas épocas.
 - Las personas se guardan automáticamente en `personalities.json`, en el directorio de la aplicación.
 - El idioma seleccionado se guarda en `language.txt`, en el mismo directorio.
@@ -52,6 +55,7 @@ Eine WPF-Anwendung, um bekannte Persönlichkeiten auf einer Zeitleiste einzuordn
 - Mit den Schaltflächen `+` und `−` oder `Strg` + Mausrad können Sie die Ansicht vergrößern oder verkleinern. Die Skala passt sich von Jahrhunderten bis zu einzelnen Jahren an.
 - Die Zeitleiste endet heute: Es werden keine zukünftigen Markierungen angezeigt und darüber hinausgehende Lebenszeiträume werden abgeschnitten.
 - Wählen Sie im Sprachmenü Französisch, Englisch, Spanisch oder Deutsch aus; die Auswahl wird gespeichert.
+- Suchen Sie nach einer Person auf Wikipedia; vorgeschlagene Daten und Fachgebiet können vor dem Speichern geprüft und korrigiert werden.
 - Scrollen Sie horizontal, um verschiedene Epochen zu erkunden.
 - Persönlichkeiten werden automatisch in `personalities.json` im Anwendungsverzeichnis gespeichert.
 - Die ausgewählte Sprache wird in `language.txt` im selben Verzeichnis gespeichert.
