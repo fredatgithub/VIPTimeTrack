@@ -9,6 +9,7 @@ Application WPF pour placer des personnalités sur une frise chronologique.
 - Choisissez Français, anglais, espagnol ou allemand dans le menu de langue ; ce choix est mémorisé.
 - Recherchez une personnalité dans Wikipédia : les dates et le domaine proposés peuvent être vérifiés et corrigés avant l'enregistrement.
 - Importez et exportez les personnalités au format JSON ; l'import ajoute les nouvelles fiches et ignore les doublons.
+- Pour voir un exemple, importez `great_personalities.json`, disponible à la racine du dépôt.
 - Effacez toute la frise avec le bouton prévu à cet effet, après confirmation.
 - Faites défiler la frise horizontalement pour parcourir les époques.
 - Les données sont sauvegardées automatiquement dans `personalities.json`, dans le répertoire de l'application.
@@ -27,6 +28,7 @@ A WPF application for placing notable people on a timeline.
 - Choose French, English, Spanish, or German from the language menu; your choice is remembered.
 - Search for a person on Wikipedia; suggested dates and field can be reviewed and corrected before saving.
 - Import and export people as JSON; imports add new entries and skip duplicates.
+- To see an example, import `great_personalities.json` from the repository root.
 - Clear the entire timeline with the dedicated button after confirmation.
 - Scroll horizontally to explore different periods.
 - People are saved automatically in `personalities.json` in the application directory.
@@ -45,6 +47,7 @@ Aplicación WPF para situar a personas destacadas en una línea de tiempo.
 - Elige francés, inglés, español o alemán en el menú de idioma; la selección se guarda.
 - Busca a una persona en Wikipedia; puedes revisar y corregir las fechas y el ámbito sugeridos antes de guardarlos.
 - Importa y exporta personas en formato JSON; la importación añade los registros nuevos e ignora los duplicados.
+- Para ver un ejemplo, importa `great_personalities.json`, disponible en la raíz del repositorio.
 - Vacía toda la línea de tiempo con el botón correspondiente, previa confirmación.
 - Desplázate horizontalmente para explorar distintas épocas.
 - Las personas se guardan automáticamente en `personalities.json`, en el directorio de la aplicación.
@@ -63,6 +66,7 @@ Eine WPF-Anwendung, um bekannte Persönlichkeiten auf einer Zeitleiste einzuordn
 - Wählen Sie im Sprachmenü Französisch, Englisch, Spanisch oder Deutsch aus; die Auswahl wird gespeichert.
 - Suchen Sie nach einer Person auf Wikipedia; vorgeschlagene Daten und Fachgebiet können vor dem Speichern geprüft und korrigiert werden.
 - Importieren und exportieren Sie Persönlichkeiten im JSON-Format; beim Import werden neue Einträge hinzugefügt und Duplikate übersprungen.
+- Um ein Beispiel zu sehen, importieren Sie `great_personalities.json` aus dem Stammverzeichnis des Repositorys.
 - Leeren Sie die gesamte Zeitleiste über die entsprechende Schaltfläche nach einer Bestätigung.
 - Scrollen Sie horizontal, um verschiedene Epochen zu erkunden.
 - Persönlichkeiten werden automatisch in `personalities.json` im Anwendungsverzeichnis gespeichert.
