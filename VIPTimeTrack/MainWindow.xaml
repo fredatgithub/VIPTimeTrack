@@ -42,7 +42,7 @@
             </Grid.ColumnDefinitions>
 
             <Border Width="46" Height="46" CornerRadius="14" Background="#6658D3">
-                <TextBlock Text="VT"
+                <TextBlock Text="VIP"
                            Foreground="White"
                            FontSize="16"
                            FontWeight="Bold"
@@ -51,15 +51,15 @@
             </Border>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
-                <TextBlock Text="VIPTimeTrack"
+                <TextBlock Text="TimeTrack of geniuses"
                            Foreground="{StaticResource InkBrush}"
                            FontSize="16"
-                           FontWeight="Bold" />
+                           FontWeight="Bold" Width="700" />
                 <TextBlock x:Name="AppSubtitleText"
                            Text="Une vie, une époque, une histoire."
                            Foreground="{StaticResource MutedBrush}"
                            FontSize="12"
-                           Margin="0,3,0,0" Width="704" />
+                           Margin="0,3,0,0" Width="700" />
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -73,9 +73,23 @@
                     <ComboBox x:Name="LanguageComboBox"
                               Width="124"
                               Height="34"
+                              Background="#6658D3"
+                              Foreground="#6658D3"
+                              BorderBrush="#6658D3"
                               SelectedIndex="0"
                               ToolTip="Langue">
-                                <Setter Property="Background" Value="White" />
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+                                <Setter Property="Foreground" Value="#172033" />
+                <Setter Property="Background" Value="#6658D3" />
+                                <Setter Property="Padding" Value="10,7" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter Property="Background" Value="#F0EEFF" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
                         <ComboBoxItem Content="Français" Tag="fr" />
                         <ComboBoxItem Content="English" Tag="en" />
                         <ComboBoxItem Content="Español" Tag="es" />
