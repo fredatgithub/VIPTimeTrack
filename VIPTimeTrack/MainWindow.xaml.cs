@@ -94,6 +94,24 @@ public partial class MainWindow : Window
     Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
   }
 
+  private void EditPerson(Personality person)
+  {
+    var dialog = new PersonalityDialog(_language, person) { Owner = this };
+    if (dialog.ShowDialog() != true)
+      return;
+
+    person.FirstName = dialog.FirstName;
+    person.LastName = dialog.LastName;
+    person.Domain = dialog.Domain;
+    person.BirthDate = dialog.BirthDate;
+    person.DeathDate = dialog.DeathDate;
+    person.BirthYear = dialog.BirthDate.Year;
+    person.DeathYear = dialog.DeathDate?.Year;
+
+    SavePersonalities();
+    RenderTimeline();
+  }
+
   private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
   {
     if (LanguageComboBox.SelectedItem is not ComboBoxItem selectedItem ||
@@ -414,8 +432,11 @@ public partial class MainWindow : Window
 
   private void AddDeleteContextMenu(FrameworkElement element, Personality person)
   {
-    var menuItem = new MenuItem { Header = Text("removePerson") };
-    menuItem.Click += (_, _) =>
+    var editItem = new MenuItem { Header = Text("editPerson") };
+    editItem.Click += (_, _) => EditPerson(person);
+
+    var removeItem = new MenuItem { Header = Text("removePerson") };
+    removeItem.Click += (_, _) =>
     {
       var answer = MessageBox.Show(
         this,
@@ -432,7 +453,9 @@ public partial class MainWindow : Window
       RenderTimeline();
     };
     element.ContextMenu = new ContextMenu();
-    element.ContextMenu.Items.Add(menuItem);
+    element.ContextMenu.Items.Add(editItem);
+    element.ContextMenu.Items.Add(new Separator());
+    element.ContextMenu.Items.Add(removeItem);
   }
 
   private void LoadPersonalities()

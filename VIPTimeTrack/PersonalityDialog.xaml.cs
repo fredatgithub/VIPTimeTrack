@@ -5,6 +5,7 @@ namespace VIPTimeTrack;
 public partial class PersonalityDialog : Window
 {
   private readonly UiLanguage _language;
+  private readonly bool _isEditing;
 
   public string FirstName { get; private set; } = string.Empty;
   public string LastName { get; private set; } = string.Empty;
@@ -12,11 +13,20 @@ public partial class PersonalityDialog : Window
   public HistoricalDate BirthDate { get; private set; } = new();
   public HistoricalDate? DeathDate { get; private set; }
 
-  public PersonalityDialog(UiLanguage language)
+  public PersonalityDialog(UiLanguage language, Personality? personality = null)
   {
     _language = language;
+    _isEditing = personality is not null;
     InitializeComponent();
     ApplyLanguage();
+    if (personality is not null)
+    {
+      FirstNameTextBox.Text = personality.FirstName;
+      LastNameTextBox.Text = personality.LastName;
+      DomainTextBox.Text = personality.Domain;
+      BirthDatePicker.SetDate(personality.BirthDate);
+      DeathDatePicker.SetDate(personality.DeathDate);
+    }
     Loaded += (_, _) => FirstNameTextBox.Focus();
   }
 
@@ -90,8 +100,9 @@ public partial class PersonalityDialog : Window
 
   private void ApplyLanguage()
   {
-    Title = LanguageCatalog.Get(_language, "dialogTitle");
-    DialogHeadingText.Text = LanguageCatalog.Get(_language, "dialogTitle");
+    var titleKey = _isEditing ? "editDialogTitle" : "dialogTitle";
+    Title = LanguageCatalog.Get(_language, titleKey);
+    DialogHeadingText.Text = LanguageCatalog.Get(_language, titleKey);
     DialogSubtitleText.Text = LanguageCatalog.Get(_language, "dialogSubtitle");
     FirstNameLabelText.Text = LanguageCatalog.Get(_language, "firstNameLabel");
     LastNameLabelText.Text = LanguageCatalog.Get(_language, "lastNameLabel");
@@ -102,7 +113,7 @@ public partial class PersonalityDialog : Window
     BirthDatePicker.SetLanguage(_language);
     DeathDatePicker.SetLanguage(_language);
     CancelButton.Content = LanguageCatalog.Get(_language, "cancel");
-    AddButton.Content = LanguageCatalog.Get(_language, "addToTimeline");
+    AddButton.Content = LanguageCatalog.Get(_language, _isEditing ? "saveChanges" : "addToTimeline");
   }
 
   private void ShowValidation(string key) =>
