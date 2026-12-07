@@ -1,15 +1,472 @@
-﻿using System.Windows;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 
-namespace VIPTimeTrack
+namespace VIPTimeTrack;
+
+public partial class MainWindow : Window
 {
-  /// <summary>
-  /// Interaction logic for MainWindow.xaml
-  /// </summary>
-  public partial class MainWindow: Window
+  private static readonly double[] ZoomLevels = [0.5, 1, 2, 4, 8, 16, 32];
+  private static readonly int[] TickIntervals = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+  private static readonly Brush[] PersonBrushes =
+  [
+    new SolidColorBrush(Color.FromRgb(102, 88, 211)),
+    new SolidColorBrush(Color.FromRgb(43, 149, 139)),
+    new SolidColorBrush(Color.FromRgb(224, 133, 76)),
+    new SolidColorBrush(Color.FromRgb(202, 91, 126)),
+    new SolidColorBrush(Color.FromRgb(74, 126, 190))
+  ];
+
+  private readonly List<Personality> _personalities = [];
+  private readonly string _dataPath = System.IO.Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "VIPTimeTrack",
+    "personalities.json");
+  private int _zoomIndex = 3;
+  private double _timelineStartYear;
+  private double _pixelsPerYear = ZoomLevels[3];
+  private bool _isRendering;
+  private bool _storageAvailable = true;
+
+  public MainWindow()
   {
-    public MainWindow()
+    InitializeComponent();
+    LoadPersonalities();
+    UpdatePeopleCount();
+    UpdateZoomLabels();
+    AddVersionToTitle();
+  }
+
+  private void AddVersionToTitle()
+  {
+    var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+    if (version != null)
     {
-      InitializeComponent();
+      Title += $" - V{version}";
     }
   }
+
+  private void Window_Loaded(object sender, RoutedEventArgs e)
+  {
+    RenderTimeline();
+    TimelineScrollViewer.ScrollToEnd();
+  }
+
+  private void AddPerson_Click(object sender, RoutedEventArgs e)
+  {
+    var dialog = new PersonalityDialog { Owner = this };
+    if (dialog.ShowDialog() != true)
+      return;
+
+    var personality = new Personality
+    {
+      Name = dialog.PersonName,
+      Domain = dialog.Domain,
+      BirthYear = dialog.BirthYear,
+      DeathYear = dialog.DeathYear
+    };
+
+    _personalities.Add(personality);
+    UpdatePeopleCount();
+    SavePersonalities();
+    RenderTimeline();
+
+    var centerYear = (personality.BirthYear + (personality.DeathYear ?? DateTime.Now.Year)) / 2d;
+    Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
+  }
+
+  private void ZoomIn_Click(object sender, RoutedEventArgs e) => ChangeZoom(1);
+
+  private void ZoomOut_Click(object sender, RoutedEventArgs e) => ChangeZoom(-1);
+
+  private void ChangeZoom(int direction)
+  {
+    var newIndex = Math.Clamp(_zoomIndex + direction, 0, ZoomLevels.Length - 1);
+    if (newIndex == _zoomIndex)
+      return;
+
+    var oldScale = _pixelsPerYear;
+    var viewportWidth = Math.Max(TimelineScrollViewer.ViewportWidth, 1);
+    var centerYear = _timelineStartYear +
+      (TimelineScrollViewer.HorizontalOffset + viewportWidth / 2) / oldScale;
+
+    _zoomIndex = newIndex;
+    UpdateZoomLabels();
+    RenderTimeline();
+    Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
+  }
+
+  private void TimelineScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+  {
+    if (!System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Control))
+      return;
+
+    ChangeZoom(e.Delta > 0 ? 1 : -1);
+    e.Handled = true;
+  }
+
+  private void TimelineScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+  {
+    if (!_isRendering && Math.Abs(e.HorizontalChange) > 0.1)
+      RenderTimeline();
+  }
+
+  private void TimelineScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+  {
+    if (IsLoaded)
+      RenderTimeline();
+  }
+
+  private void RenderTimeline()
+  {
+    if (!IsLoaded || _isRendering)
+      return;
+
+    _isRendering = true;
+    try
+    {
+      TimelineCanvas.Children.Clear();
+      _pixelsPerYear = ZoomLevels[_zoomIndex];
+
+      var currentYear = DateTime.Now.Year;
+      var startYear = _personalities.Count == 0
+        ? currentYear - 125d
+        : _personalities.Min(person => person.BirthYear) - 25d;
+      var endYear = _personalities.Count == 0
+        ? currentYear + 125d
+        : Math.Max(currentYear, _personalities.Max(GetLifeEnd)) + 25d;
+
+      var minimumSpan = Math.Max(150d, TimelineScrollViewer.ViewportWidth / _pixelsPerYear);
+      if (endYear - startYear < minimumSpan)
+      {
+        var midpoint = (startYear + endYear) / 2;
+        startYear = midpoint - minimumSpan / 2;
+        endYear = midpoint + minimumSpan / 2;
+      }
+
+      _timelineStartYear = startYear;
+      var timelineWidth = Math.Max(1, (endYear - startYear) * _pixelsPerYear);
+      var lanes = AssignLanes(_pixelsPerYear);
+      var timelineHeight = Math.Max(220, 92 + lanes.Count * 78);
+      TimelineCanvas.Width = timelineWidth;
+      TimelineCanvas.Height = timelineHeight;
+
+      DrawYearScale(startYear, endYear, timelineHeight);
+      DrawPersonalities(startYear, lanes);
+
+      if (_personalities.Count == 0)
+        DrawEmptyState(timelineWidth);
+
+      UpdateZoomLabels();
+    }
+    finally
+    {
+      _isRendering = false;
+    }
+  }
+
+  private void DrawYearScale(double startYear, double endYear, double height)
+  {
+    const double axisY = 58;
+    var interval = GetTickInterval(_pixelsPerYear);
+    var visibleStart = startYear + TimelineScrollViewer.HorizontalOffset / _pixelsPerYear;
+    var visibleEnd = Math.Min(
+      endYear,
+      startYear + (TimelineScrollViewer.HorizontalOffset + Math.Max(TimelineScrollViewer.ViewportWidth, 1)) / _pixelsPerYear);
+    var firstTick = (int)Math.Ceiling(visibleStart / interval) * interval;
+    var lastTick = (int)Math.Floor(visibleEnd / interval) * interval;
+
+    for (var year = firstTick; year <= lastTick; year += interval)
+    {
+      var x = (year - startYear) * _pixelsPerYear;
+      var isCurrentYear = year == DateTime.Now.Year;
+
+      TimelineCanvas.Children.Add(new Line
+      {
+        X1 = x,
+        X2 = x,
+        Y1 = axisY,
+        Y2 = height,
+        Stroke = isCurrentYear ? new SolidColorBrush(Color.FromRgb(102, 88, 211)) : new SolidColorBrush(Color.FromRgb(235, 237, 243)),
+        StrokeThickness = isCurrentYear ? 1.5 : 1
+      });
+
+      var label = new TextBlock
+      {
+        Text = FormatYear(year),
+        Width = 90,
+        TextAlignment = TextAlignment.Center,
+        FontSize = 11,
+        FontWeight = isCurrentYear ? FontWeights.Bold : FontWeights.Medium,
+        Foreground = isCurrentYear ? new SolidColorBrush(Color.FromRgb(102, 88, 211)) : new SolidColorBrush(Color.FromRgb(128, 137, 154))
+      };
+      Canvas.SetLeft(label, x - 45);
+      Canvas.SetTop(label, 22);
+      TimelineCanvas.Children.Add(label);
+    }
+
+    var currentX = (DateTime.Now.Year - startYear) * _pixelsPerYear;
+    if (currentX >= 0 && currentX <= TimelineCanvas.Width)
+    {
+      var today = new Border
+      {
+        Background = new SolidColorBrush(Color.FromRgb(102, 88, 211)),
+        CornerRadius = new CornerRadius(5),
+        Padding = new Thickness(7, 3, 7, 3),
+        Child = new TextBlock
+        {
+          Text = "AUJOURD'HUI",
+          Foreground = Brushes.White,
+          FontSize = 9,
+          FontWeight = FontWeights.Bold
+        }
+      };
+      Canvas.SetLeft(today, currentX - 40);
+      Canvas.SetTop(today, 0);
+      TimelineCanvas.Children.Add(today);
+    }
+  }
+
+  private void DrawPersonalities(double startYear, IReadOnlyList<int> lanes)
+  {
+    var orderedPeople = _personalities
+      .OrderBy(person => person.BirthYear)
+      .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase)
+      .ToList();
+
+    for (var index = 0; index < orderedPeople.Count; index++)
+    {
+      var person = orderedPeople[index];
+      var color = PersonBrushes[index % PersonBrushes.Length];
+      var birthX = (person.BirthYear - startYear) * _pixelsPerYear;
+      var endYear = GetLifeEnd(person);
+      var lifeWidth = Math.Max(8, (endYear - person.BirthYear) * _pixelsPerYear);
+      var rowY = 84 + lanes[index] * 78;
+      var tooltip = $"{person.Name}\n{FormatYear(person.BirthYear)} – {FormatYear(endYear)}" +
+        (string.IsNullOrWhiteSpace(person.Domain) ? string.Empty : $"\n{person.Domain}");
+
+      var name = new TextBlock
+      {
+        Text = person.Name,
+        Width = 180,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        FontSize = 13,
+        FontWeight = FontWeights.SemiBold,
+        Foreground = new SolidColorBrush(Color.FromRgb(48, 57, 75)),
+        ToolTip = tooltip
+      };
+      Canvas.SetLeft(name, birthX + 5);
+      Canvas.SetTop(name, rowY);
+      AddDeleteContextMenu(name, person);
+      TimelineCanvas.Children.Add(name);
+
+      var details = new TextBlock
+      {
+        Text = string.IsNullOrWhiteSpace(person.Domain)
+          ? $"{FormatYear(person.BirthYear)} – {FormatYear(endYear)}"
+          : person.Domain,
+        Width = 180,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        FontSize = 10,
+        Foreground = new SolidColorBrush(Color.FromRgb(133, 142, 159)),
+        ToolTip = tooltip
+      };
+      Canvas.SetLeft(details, birthX + 5);
+      Canvas.SetTop(details, rowY + 19);
+      AddDeleteContextMenu(details, person);
+      TimelineCanvas.Children.Add(details);
+
+      var lifespan = new Border
+      {
+        Width = lifeWidth,
+        Height = 10,
+        Background = color,
+        CornerRadius = new CornerRadius(5),
+        ToolTip = tooltip
+      };
+      Canvas.SetLeft(lifespan, birthX);
+      Canvas.SetTop(lifespan, rowY + 48);
+      AddDeleteContextMenu(lifespan, person);
+      TimelineCanvas.Children.Add(lifespan);
+    }
+  }
+
+  private void DrawEmptyState(double width)
+  {
+    var message = new StackPanel
+    {
+      Width = Math.Min(380, Math.Max(260, width - 40)),
+      HorizontalAlignment = HorizontalAlignment.Center
+    };
+    message.Children.Add(new TextBlock
+    {
+      Text = "Votre frise commence ici",
+      FontSize = 17,
+      FontWeight = FontWeights.SemiBold,
+      Foreground = new SolidColorBrush(Color.FromRgb(59, 68, 87)),
+      TextAlignment = TextAlignment.Center
+    });
+    message.Children.Add(new TextBlock
+    {
+      Text = "Ajoutez une personnalité pour situer sa vie dans le temps.",
+      FontSize = 12,
+      Foreground = new SolidColorBrush(Color.FromRgb(136, 145, 161)),
+      TextAlignment = TextAlignment.Center,
+      Margin = new Thickness(0, 7, 0, 0)
+    });
+    Canvas.SetLeft(message, Math.Max(20, width / 2 - message.Width / 2));
+    Canvas.SetTop(message, 106);
+    TimelineCanvas.Children.Add(message);
+  }
+
+  private List<int> AssignLanes(double pixelsPerYear)
+  {
+    var laneEnds = new List<double>();
+    var lanes = new List<int>();
+    var labelWidthInYears = 170 / pixelsPerYear;
+
+    foreach (var person in _personalities
+      .OrderBy(person => person.BirthYear)
+      .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase))
+    {
+      var end = Math.Max(GetLifeEnd(person), person.BirthYear + labelWidthInYears);
+      var lane = laneEnds.FindIndex(laneEnd => person.BirthYear > laneEnd);
+      if (lane < 0)
+      {
+        lane = laneEnds.Count;
+        laneEnds.Add(end);
+      }
+      else
+      {
+        laneEnds[lane] = end;
+      }
+      lanes.Add(lane);
+    }
+
+    return lanes;
+  }
+
+  private void AddDeleteContextMenu(FrameworkElement element, Personality person)
+  {
+    var menuItem = new MenuItem { Header = "Supprimer de la frise" };
+    menuItem.Click += (_, _) =>
+    {
+      var answer = MessageBox.Show(
+        this,
+        $"Supprimer {person.Name} de la frise ?",
+        "Confirmer la suppression",
+        MessageBoxButton.YesNo,
+        MessageBoxImage.Question);
+      if (answer != MessageBoxResult.Yes)
+        return;
+
+      _personalities.Remove(person);
+      UpdatePeopleCount();
+      SavePersonalities();
+      RenderTimeline();
+    };
+    element.ContextMenu = new ContextMenu();
+    element.ContextMenu.Items.Add(menuItem);
+  }
+
+  private void LoadPersonalities()
+  {
+    if (!File.Exists(_dataPath))
+      return;
+
+    try
+    {
+      var json = File.ReadAllText(_dataPath);
+      var loadedPeople = JsonSerializer.Deserialize<List<Personality>>(json) ?? [];
+      _personalities.AddRange(loadedPeople.Where(person =>
+        person is not null &&
+        !string.IsNullOrWhiteSpace(person.Name) &&
+        person.BirthYear != 0 &&
+        person.BirthYear is >= -10000 and <= 9999 &&
+        (person.DeathYear is null || person.DeathYear >= person.BirthYear)));
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+    {
+      _storageAvailable = false;
+      StorageStatusText.Text = "Le fichier de sauvegarde est illisible. Les modifications ne seront pas enregistrées.";
+      MessageBox.Show(
+        this,
+        $"Impossible de lire les personnalités sauvegardées.\n\n{exception.Message}",
+        "Erreur de lecture",
+        MessageBoxButton.OK,
+        MessageBoxImage.Error);
+    }
+  }
+
+  private void SavePersonalities()
+  {
+    if (!_storageAvailable)
+    {
+      StorageStatusText.Text = "Sauvegarde désactivée : le fichier de données n'a pas pu être lu.";
+      return;
+    }
+
+    try
+    {
+      Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_dataPath)!);
+      var json = JsonSerializer.Serialize(_personalities, new JsonSerializerOptions { WriteIndented = true });
+      File.WriteAllText(_dataPath, json);
+      StorageStatusText.Text = "Vos personnalités sont sauvegardées automatiquement sur cet ordinateur.";
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+      StorageStatusText.Text = "La sauvegarde a échoué. Les modifications restent visibles jusqu'à la fermeture.";
+      MessageBox.Show(
+        this,
+        $"Impossible de sauvegarder les personnalités.\n\n{exception.Message}",
+        "Erreur de sauvegarde",
+        MessageBoxButton.OK,
+        MessageBoxImage.Error);
+    }
+  }
+
+  private void UpdatePeopleCount()
+  {
+    PeopleCountText.Text = _personalities.Count == 1
+      ? "1 personnalité"
+      : $"{_personalities.Count} personnalités";
+  }
+
+  private void UpdateZoomLabels()
+  {
+    var interval = GetTickInterval(ZoomLevels[_zoomIndex]);
+    ScaleLabelText.Text = interval == 1
+      ? "1 graduation par an"
+      : $"1 graduation tous les {interval} ans";
+    ZoomLevelText.Text = $"× {ZoomLevels[_zoomIndex]:0.#}";
+  }
+
+  private void ScrollToYear(double year)
+  {
+    var offset = (year - _timelineStartYear) * _pixelsPerYear - TimelineScrollViewer.ViewportWidth / 2;
+    TimelineScrollViewer.ScrollToHorizontalOffset(Math.Max(0, offset));
+  }
+
+  private static int GetTickInterval(double pixelsPerYear) =>
+    TickIntervals.Where(interval => interval * pixelsPerYear >= 28)
+      .DefaultIfEmpty(TickIntervals[^1])
+      .First();
+
+  private static int GetLifeEnd(Personality person) =>
+    Math.Max(person.DeathYear ?? DateTime.Now.Year, person.BirthYear);
+
+  private static string FormatYear(int year) => year < 0
+    ? $"{Math.Abs(year)} av. J.-C."
+    : year == 0 ? "1 av. J.-C." : year.ToString();
+}
+
+public sealed class Personality
+{
+  public string Name { get; set; } = string.Empty;
+  public string Domain { get; set; } = string.Empty;
+  public int BirthYear { get; set; }
+  public int? DeathYear { get; set; }
 }
