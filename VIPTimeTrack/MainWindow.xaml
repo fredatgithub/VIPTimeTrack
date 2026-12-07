@@ -59,7 +59,7 @@
                            Text="Une vie, une époque, une histoire."
                            Foreground="{StaticResource MutedBrush}"
                            FontSize="12"
-                           Margin="0,3,0,0" />
+                           Margin="0,3,0,0" Width="704" />
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
