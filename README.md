@@ -6,6 +6,7 @@ Application WPF pour placer des personnalités sur une frise chronologique.
 - Zoomez avec les boutons `+` et `−`, ou avec `Ctrl` + molette. Les graduations s'adaptent du siècle à l'année.
 - Choisissez Français, anglais, espagnol ou allemand dans le menu de langue ; ce choix est mémorisé.
 - Faites défiler la frise horizontalement pour parcourir les époques.
-- Les données sont sauvegardées automatiquement dans `%LOCALAPPDATA%\VIPTimeTrack\personalities.json`.
-- La langue sélectionnée est conservée dans `%LOCALAPPDATA%\VIPTimeTrack\language.txt`.
+- Les données sont sauvegardées automatiquement dans `personalities.json`, dans le répertoire de l'application.
+- La langue sélectionnée est conservée dans `language.txt`, dans le même répertoire.
+- La taille, la position et l'état de la fenêtre sont conservés dans `window-settings.json`, dans le même répertoire.
 - Faites un clic droit sur une personnalité pour la retirer de la frise.

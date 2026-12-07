@@ -1,10 +1,12 @@
 using System.IO;
 using System.Globalization;
 using System.Text.Json;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Reflection;
 
 namespace VIPTimeTrack;
 
@@ -22,14 +24,9 @@ public partial class MainWindow : Window
   ];
 
   private readonly List<Personality> _personalities = [];
-  private readonly string _dataPath = System.IO.Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "VIPTimeTrack",
-    "personalities.json");
-  private readonly string _languagePath = System.IO.Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "VIPTimeTrack",
-    "language.txt");
+  private readonly string _dataPath = System.IO.Path.Combine(AppContext.BaseDirectory, "personalities.json");
+  private readonly string _languagePath = System.IO.Path.Combine(AppContext.BaseDirectory, "language.txt");
+  private readonly string _windowSettingsPath = System.IO.Path.Combine(AppContext.BaseDirectory, "window-settings.json");
   private UiLanguage _language = UiLanguage.French;
   private string _storageStatusKey = "storageSaved";
   private int _zoomIndex = 3;
@@ -45,6 +42,7 @@ public partial class MainWindow : Window
     SelectLanguage(_language);
     LanguageComboBox.SelectionChanged += LanguageComboBox_SelectionChanged;
     ApplyLanguage();
+    RestoreWindowSettings();
     LoadPersonalities();
     UpdatePeopleCount();
     UpdateZoomLabels();
@@ -53,7 +51,7 @@ public partial class MainWindow : Window
 
   private void AddVersionToTitle()
   {
-    var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+    var version = Assembly.GetExecutingAssembly().GetName().Version;
     if (version != null)
     {
       Title += $" - V{version}";
@@ -65,6 +63,8 @@ public partial class MainWindow : Window
     RenderTimeline();
     TimelineScrollViewer.ScrollToEnd();
   }
+
+  private void Window_Closing(object sender, CancelEventArgs e) => SaveWindowSettings();
 
   private void AddPerson_Click(object sender, RoutedEventArgs e)
   {
@@ -113,8 +113,7 @@ public partial class MainWindow : Window
 
     var oldScale = _pixelsPerYear;
     var viewportWidth = Math.Max(TimelineScrollViewer.ViewportWidth, 1);
-    var centerYear = _timelineStartYear +
-      (TimelineScrollViewer.HorizontalOffset + viewportWidth / 2) / oldScale;
+    var centerYear = _timelineStartYear + (TimelineScrollViewer.HorizontalOffset + viewportWidth / 2) / oldScale;
 
     _zoomIndex = newIndex;
     UpdateZoomLabels();
@@ -125,7 +124,9 @@ public partial class MainWindow : Window
   private void TimelineScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
   {
     if (!System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Control))
+    {
       return;
+    }
 
     ChangeZoom(e.Delta > 0 ? 1 : -1);
     e.Handled = true;
@@ -134,19 +135,25 @@ public partial class MainWindow : Window
   private void TimelineScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
   {
     if (!_isRendering && Math.Abs(e.HorizontalChange) > 0.1)
+    {
       RenderTimeline();
+    }
   }
 
   private void TimelineScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
   {
     if (IsLoaded)
+    {
       RenderTimeline();
+    }
   }
 
   private void RenderTimeline()
   {
     if (!IsLoaded || _isRendering)
+    {
       return;
+    }
 
     _isRendering = true;
     try
@@ -181,7 +188,9 @@ public partial class MainWindow : Window
       DrawPersonalities(startYear, lanes);
 
       if (_personalities.Count == 0)
+      {
         DrawEmptyState(timelineWidth);
+      }
 
       UpdateZoomLabels();
     }
@@ -226,6 +235,7 @@ public partial class MainWindow : Window
         FontWeight = isCurrentYear ? FontWeights.Bold : FontWeights.Medium,
         Foreground = isCurrentYear ? new SolidColorBrush(Color.FromRgb(102, 88, 211)) : new SolidColorBrush(Color.FromRgb(128, 137, 154))
       };
+
       Canvas.SetLeft(label, x - 45);
       Canvas.SetTop(label, 22);
       TimelineCanvas.Children.Add(label);
@@ -247,6 +257,7 @@ public partial class MainWindow : Window
           FontWeight = FontWeights.Bold
         }
       };
+
       Canvas.SetLeft(today, currentX - 40);
       Canvas.SetTop(today, 0);
       TimelineCanvas.Children.Add(today);
@@ -281,6 +292,7 @@ public partial class MainWindow : Window
         Foreground = new SolidColorBrush(Color.FromRgb(48, 57, 75)),
         ToolTip = tooltip
       };
+
       Canvas.SetLeft(name, birthX + 5);
       Canvas.SetTop(name, rowY);
       AddDeleteContextMenu(name, person);
@@ -297,6 +309,7 @@ public partial class MainWindow : Window
         Foreground = new SolidColorBrush(Color.FromRgb(133, 142, 159)),
         ToolTip = tooltip
       };
+
       Canvas.SetLeft(details, birthX + 5);
       Canvas.SetTop(details, rowY + 19);
       AddDeleteContextMenu(details, person);
@@ -310,6 +323,7 @@ public partial class MainWindow : Window
         CornerRadius = new CornerRadius(5),
         ToolTip = tooltip
       };
+
       Canvas.SetLeft(lifespan, birthX);
       Canvas.SetTop(lifespan, rowY + 48);
       AddDeleteContextMenu(lifespan, person);
@@ -324,6 +338,7 @@ public partial class MainWindow : Window
       Width = Math.Min(380, Math.Max(260, width - 40)),
       HorizontalAlignment = HorizontalAlignment.Center
     };
+
     message.Children.Add(new TextBlock
     {
       Text = Text("emptyTitle"),
@@ -537,6 +552,92 @@ public partial class MainWindow : Window
       .FirstOrDefault(item => item.Tag?.ToString() == code);
   }
 
+  private void RestoreWindowSettings()
+  {
+    if (!File.Exists(_windowSettingsPath))
+      return;
+
+    try
+    {
+      var settings = JsonSerializer.Deserialize<WindowSettings>(File.ReadAllText(_windowSettingsPath));
+      if (settings is null ||
+          !double.IsFinite(settings.Left) ||
+          !double.IsFinite(settings.Top) ||
+          !double.IsFinite(settings.Width) ||
+          !double.IsFinite(settings.Height) ||
+          settings.Width < MinWidth ||
+          settings.Height < MinHeight)
+        throw new InvalidDataException(Text("invalidWindowSettings"));
+
+      var virtualLeft = SystemParameters.VirtualScreenLeft;
+      var virtualTop = SystemParameters.VirtualScreenTop;
+      var virtualWidth = Math.Max(SystemParameters.VirtualScreenWidth, MinWidth);
+      var virtualHeight = Math.Max(SystemParameters.VirtualScreenHeight, MinHeight);
+      var width = Math.Clamp(settings.Width, MinWidth, virtualWidth);
+      var height = Math.Clamp(settings.Height, MinHeight, virtualHeight);
+      var minLeft = virtualLeft - width + 100;
+      var maxLeft = virtualLeft + virtualWidth - 100;
+      var minTop = virtualTop;
+      var maxTop = virtualTop + Math.Max(0, virtualHeight - 100);
+
+      WindowStartupLocation = WindowStartupLocation.Manual;
+      Width = width;
+      Height = height;
+      Left = Math.Clamp(settings.Left, minLeft, maxLeft);
+      Top = Math.Clamp(settings.Top, minTop, maxTop);
+      if (settings.IsMaximized)
+        WindowState = System.Windows.WindowState.Maximized;
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+    {
+      MessageBox.Show(
+        this,
+        Text("windowLoadError", exception.Message),
+        Text("readErrorTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Warning);
+    }
+  }
+
+  private void SaveWindowSettings()
+  {
+    var bounds = WindowState == System.Windows.WindowState.Normal
+      ? new Rect(Left, Top, ActualWidth, ActualHeight)
+      : RestoreBounds;
+    if (bounds.IsEmpty ||
+        !double.IsFinite(bounds.Left) ||
+        !double.IsFinite(bounds.Top) ||
+        !double.IsFinite(bounds.Width) ||
+        !double.IsFinite(bounds.Height) ||
+        bounds.Width < MinWidth ||
+        bounds.Height < MinHeight)
+      return;
+
+    var settings = new WindowSettings
+    {
+      Left = bounds.Left,
+      Top = bounds.Top,
+      Width = bounds.Width,
+      Height = bounds.Height,
+      IsMaximized = WindowState == System.Windows.WindowState.Maximized
+    };
+
+    try
+    {
+      var json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
+      File.WriteAllText(_windowSettingsPath, json);
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+      MessageBox.Show(
+        this,
+        Text("windowSaveError", exception.Message),
+        Text("saveErrorTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Warning);
+    }
+  }
+
   private void ScrollToYear(double year)
   {
     var offset = (year - _timelineStartYear) * _pixelsPerYear - TimelineScrollViewer.ViewportWidth / 2;
@@ -565,12 +666,4 @@ public partial class MainWindow : Window
       ? text
       : string.Format(CultureInfo.CurrentCulture, text, arguments);
   }
-}
-
-public sealed class Personality
-{
-  public string Name { get; set; } = string.Empty;
-  public string Domain { get; set; } = string.Empty;
-  public int BirthYear { get; set; }
-  public int? DeathYear { get; set; }
 }
