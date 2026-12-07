@@ -4,14 +4,18 @@ namespace VIPTimeTrack;
 
 public partial class PersonalityDialog : Window
 {
+  private readonly UiLanguage _language;
+
   public string PersonName { get; private set; } = string.Empty;
   public string Domain { get; private set; } = string.Empty;
   public int BirthYear { get; private set; }
   public int? DeathYear { get; private set; }
 
-  public PersonalityDialog()
+  public PersonalityDialog(UiLanguage language)
   {
+    _language = language;
     InitializeComponent();
+    ApplyLanguage();
     Loaded += (_, _) => NameTextBox.Focus();
   }
 
@@ -20,7 +24,7 @@ public partial class PersonalityDialog : Window
     var name = NameTextBox.Text.Trim();
     if (name.Length == 0)
     {
-      ShowValidation("Le nom est obligatoire.");
+      ShowValidation("nameRequired");
       NameTextBox.Focus();
       return;
     }
@@ -29,7 +33,7 @@ public partial class PersonalityDialog : Window
         birthYear is < -10000 or > 9999 ||
         birthYear == 0)
     {
-      ShowValidation("Saisissez une année de naissance valide, entre −10 000 et 9 999 (sauf 0).");
+      ShowValidation("birthInvalid");
       BirthYearTextBox.Focus();
       return;
     }
@@ -42,14 +46,14 @@ public partial class PersonalityDialog : Window
           parsedDeathYear is < -10000 or > 9999 ||
           parsedDeathYear == 0)
       {
-        ShowValidation("Saisissez une année de décès valide, entre −10 000 et 9 999 (sauf 0).");
+        ShowValidation("deathInvalid");
         DeathYearTextBox.Focus();
         return;
       }
 
       if (parsedDeathYear < birthYear)
       {
-        ShowValidation("L'année de décès doit être égale ou postérieure à l'année de naissance.");
+        ShowValidation("deathBeforeBirth");
         DeathYearTextBox.Focus();
         return;
       }
@@ -64,5 +68,20 @@ public partial class PersonalityDialog : Window
     DialogResult = true;
   }
 
-  private void ShowValidation(string message) => ValidationText.Text = message;
+  private void ApplyLanguage()
+  {
+    Title = LanguageCatalog.Get(_language, "dialogTitle");
+    DialogHeadingText.Text = LanguageCatalog.Get(_language, "dialogTitle");
+    DialogSubtitleText.Text = LanguageCatalog.Get(_language, "dialogSubtitle");
+    NameLabelText.Text = LanguageCatalog.Get(_language, "nameLabel");
+    DomainLabelText.Text = LanguageCatalog.Get(_language, "domainLabel");
+    BirthLabelText.Text = LanguageCatalog.Get(_language, "birthLabel");
+    DeathLabelText.Text = LanguageCatalog.Get(_language, "deathLabel");
+    YearHintText.Text = LanguageCatalog.Get(_language, "yearHint");
+    CancelButton.Content = LanguageCatalog.Get(_language, "cancel");
+    AddButton.Content = LanguageCatalog.Get(_language, "addToTimeline");
+  }
+
+  private void ShowValidation(string key) =>
+    ValidationText.Text = LanguageCatalog.Get(_language, key);
 }

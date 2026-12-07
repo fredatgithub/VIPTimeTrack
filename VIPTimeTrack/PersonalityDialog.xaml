@@ -33,11 +33,13 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Ajouter une personnalité"
+        <TextBlock x:Name="DialogHeadingText"
+                   Text="Ajouter une personnalité"
                    Foreground="#172033"
                    FontSize="21"
                    FontWeight="Bold" />
-        <TextBlock Grid.Row="1"
+        <TextBlock x:Name="DialogSubtitleText"
+                   Grid.Row="1"
                    Text="Renseignez son nom et ses années de vie pour la placer sur la frise."
                    Foreground="#778197"
                    FontSize="12"
@@ -45,12 +47,12 @@
                    Margin="0,7,0,20" />
 
         <StackPanel Grid.Row="2" Margin="0,0,0,14">
-            <TextBlock Text="Nom *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <TextBlock x:Name="NameLabelText" Text="Nom *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
             <TextBox x:Name="NameTextBox" MaxLength="100" />
         </StackPanel>
 
         <StackPanel Grid.Row="3" Margin="0,0,0,14">
-            <TextBlock Text="Domaine ou profession (facultatif)" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <TextBlock x:Name="DomainLabelText" Text="Domaine ou profession (facultatif)" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
             <TextBox x:Name="DomainTextBox" MaxLength="100" />
         </StackPanel>
 
@@ -61,15 +63,16 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Année de naissance *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock x:Name="BirthLabelText" Text="Année de naissance *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                 <TextBox x:Name="BirthYearTextBox" MaxLength="5" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="Année de décès" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock x:Name="DeathLabelText" Text="Année de décès" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                 <TextBox x:Name="DeathYearTextBox" MaxLength="5" />
             </StackPanel>
         </Grid>
-        <TextBlock Grid.Row="5"
+        <TextBlock x:Name="YearHintText"
+                   Grid.Row="5"
                    Text="Année négative pour av. J.-C. (ex. −100). Laissez le décès vide si la personne est vivante."
                    Foreground="#8992A5"
                    FontSize="11"
@@ -83,7 +86,8 @@
                    Margin="0,0,0,10" />
 
         <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
-            <Button Content="Annuler"
+            <Button x:Name="CancelButton"
+                    Content="Annuler"
                     IsCancel="True"
                     Padding="16,9"
                     Margin="0,0,9,0"
@@ -92,7 +96,8 @@
                     BorderBrush="#DDE1EA"
                     BorderThickness="1"
                     Cursor="Hand" />
-            <Button Content="Ajouter à la frise"
+            <Button x:Name="AddButton"
+                    Content="Ajouter à la frise"
                     IsDefault="True"
                     Padding="17,9"
                     Background="#6658D3"

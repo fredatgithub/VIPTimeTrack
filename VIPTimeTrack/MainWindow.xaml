@@ -55,26 +55,46 @@
                            Foreground="{StaticResource InkBrush}"
                            FontSize="16"
                            FontWeight="Bold" />
-                <TextBlock Text="Une vie, une époque, une histoire."
+                <TextBlock x:Name="AppSubtitleText"
+                           Text="Une vie, une époque, une histoire."
                            Foreground="{StaticResource MutedBrush}"
                            FontSize="12"
                            Margin="0,3,0,0" />
             </StackPanel>
 
-            <Button Grid.Column="2"
-                    Click="AddPerson_Click"
-                    Background="#6658D3"
-                    Foreground="White"
-                    BorderThickness="0"
-                    Padding="18,12"
-                    FontSize="13"
-                    FontWeight="SemiBold"
-                    Cursor="Hand">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="+" FontSize="18" Margin="0,-3,8,0" />
-                    <TextBlock Text="Ajouter une personnalité" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="LanguageLabelText"
+                               Text="LANGUE"
+                               Foreground="#9AA2B2"
+                               FontSize="9"
+                               FontWeight="Bold"
+                               Margin="1,0,0,4" />
+                    <ComboBox x:Name="LanguageComboBox"
+                              Width="124"
+                              Height="34"
+                              SelectedIndex="0"
+                              ToolTip="Langue">
+                        <ComboBoxItem Content="Français" Tag="fr" />
+                        <ComboBoxItem Content="English" Tag="en" />
+                        <ComboBoxItem Content="Español" Tag="es" />
+                        <ComboBoxItem Content="Deutsch" Tag="de" />
+                    </ComboBox>
                 </StackPanel>
-            </Button>
+                <Button Click="AddPerson_Click"
+                        Background="#6658D3"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="18,12"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="+" FontSize="18" Margin="0,-3,8,0" />
+                        <TextBlock x:Name="AddPersonText" Text="Ajouter une personnalité" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
         </Grid>
 
         <Grid Grid.Row="1" Margin="0,0,0,18">
@@ -83,11 +103,13 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="La grande frise"
+                <TextBlock x:Name="MainHeadingText"
+                           Text="La grande frise"
                            Foreground="{StaticResource InkBrush}"
                            FontSize="27"
                            FontWeight="Bold" />
-                <TextBlock Text="Explorez les vies qui ont marqué leur époque."
+                <TextBlock x:Name="MainDescriptionText"
+                           Text="Explorez les vies qui ont marqué leur époque."
                            Foreground="{StaticResource MutedBrush}"
                            FontSize="13"
                            Margin="0,4,0,0" />
@@ -131,7 +153,8 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="ÉCHELLE"
+                        <TextBlock x:Name="ScaleHeadingText"
+                                   Text="ÉCHELLE"
                                    Foreground="#9AA2B2"
                                    FontSize="10"
                                    FontWeight="Bold"
@@ -145,7 +168,8 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource ZoomButtonStyle}"
+                        <Button x:Name="ZoomOutButton"
+                                Style="{StaticResource ZoomButtonStyle}"
                                 Content="−"
                                 ToolTip="Dézoomer"
                                 Click="ZoomOut_Click" />
@@ -158,7 +182,8 @@
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    TextAlignment="Center" />
-                        <Button Style="{StaticResource ZoomButtonStyle}"
+                        <Button x:Name="ZoomInButton"
+                                Style="{StaticResource ZoomButtonStyle}"
                                 Content="+"
                                 ToolTip="Zoomer"
                                 Click="ZoomIn_Click" />
@@ -178,7 +203,8 @@
                 </Border>
 
                 <Grid Grid.Row="2" Margin="20,12">
-                    <TextBlock Text="Astuce : utilisez les boutons +/− ou Ctrl + molette pour ajuster l’échelle. Faites défiler horizontalement pour parcourir le temps."
+                    <TextBlock x:Name="TimelineTipText"
+                               Text="Astuce : utilisez les boutons +/− ou Ctrl + molette pour ajuster l’échelle. Faites défiler horizontalement pour parcourir le temps."
                                Foreground="#929AAC"
                                FontSize="11"
                                TextWrapping="Wrap" />

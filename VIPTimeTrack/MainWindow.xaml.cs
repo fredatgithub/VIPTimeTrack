@@ -1,4 +1,5 @@
 using System.IO;
+using System.Globalization;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,6 +26,12 @@ public partial class MainWindow : Window
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "VIPTimeTrack",
     "personalities.json");
+  private readonly string _languagePath = System.IO.Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "VIPTimeTrack",
+    "language.txt");
+  private UiLanguage _language = UiLanguage.French;
+  private string _storageStatusKey = "storageSaved";
   private int _zoomIndex = 3;
   private double _timelineStartYear;
   private double _pixelsPerYear = ZoomLevels[3];
@@ -34,6 +41,10 @@ public partial class MainWindow : Window
   public MainWindow()
   {
     InitializeComponent();
+    _language = LoadPreferredLanguage();
+    SelectLanguage(_language);
+    LanguageComboBox.SelectionChanged += LanguageComboBox_SelectionChanged;
+    ApplyLanguage();
     LoadPersonalities();
     UpdatePeopleCount();
     UpdateZoomLabels();
@@ -57,7 +68,7 @@ public partial class MainWindow : Window
 
   private void AddPerson_Click(object sender, RoutedEventArgs e)
   {
-    var dialog = new PersonalityDialog { Owner = this };
+    var dialog = new PersonalityDialog(_language) { Owner = this };
     if (dialog.ShowDialog() != true)
       return;
 
@@ -76,6 +87,18 @@ public partial class MainWindow : Window
 
     var centerYear = (personality.BirthYear + (personality.DeathYear ?? DateTime.Now.Year)) / 2d;
     Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
+  }
+
+  private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+  {
+    if (LanguageComboBox.SelectedItem is not ComboBoxItem selectedItem ||
+        !LanguageCatalog.TryParse(selectedItem.Tag?.ToString() ?? string.Empty, out var language))
+      return;
+
+    _language = language;
+    ApplyLanguage();
+    SavePreferredLanguage();
+    RenderTimeline();
   }
 
   private void ZoomIn_Click(object sender, RoutedEventArgs e) => ChangeZoom(1);
@@ -218,7 +241,7 @@ public partial class MainWindow : Window
         Padding = new Thickness(7, 3, 7, 3),
         Child = new TextBlock
         {
-          Text = "AUJOURD'HUI",
+          Text = Text("today"),
           Foreground = Brushes.White,
           FontSize = 9,
           FontWeight = FontWeights.Bold
@@ -303,7 +326,7 @@ public partial class MainWindow : Window
     };
     message.Children.Add(new TextBlock
     {
-      Text = "Votre frise commence ici",
+      Text = Text("emptyTitle"),
       FontSize = 17,
       FontWeight = FontWeights.SemiBold,
       Foreground = new SolidColorBrush(Color.FromRgb(59, 68, 87)),
@@ -311,7 +334,7 @@ public partial class MainWindow : Window
     });
     message.Children.Add(new TextBlock
     {
-      Text = "Ajoutez une personnalité pour situer sa vie dans le temps.",
+      Text = Text("emptyDescription"),
       FontSize = 12,
       Foreground = new SolidColorBrush(Color.FromRgb(136, 145, 161)),
       TextAlignment = TextAlignment.Center,
@@ -351,13 +374,13 @@ public partial class MainWindow : Window
 
   private void AddDeleteContextMenu(FrameworkElement element, Personality person)
   {
-    var menuItem = new MenuItem { Header = "Supprimer de la frise" };
+    var menuItem = new MenuItem { Header = Text("removePerson") };
     menuItem.Click += (_, _) =>
     {
       var answer = MessageBox.Show(
         this,
-        $"Supprimer {person.Name} de la frise ?",
-        "Confirmer la suppression",
+        Text("confirmDeleteMessage", person.Name),
+        Text("confirmDeleteTitle"),
         MessageBoxButton.YesNo,
         MessageBoxImage.Question);
       if (answer != MessageBoxResult.Yes)
@@ -391,11 +414,11 @@ public partial class MainWindow : Window
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
     {
       _storageAvailable = false;
-      StorageStatusText.Text = "Le fichier de sauvegarde est illisible. Les modifications ne seront pas enregistrées.";
+      SetStorageStatus("storageUnreadable");
       MessageBox.Show(
         this,
-        $"Impossible de lire les personnalités sauvegardées.\n\n{exception.Message}",
-        "Erreur de lecture",
+        Text("readErrorMessage", exception.Message),
+        Text("readErrorTitle"),
         MessageBoxButton.OK,
         MessageBoxImage.Error);
     }
@@ -405,7 +428,7 @@ public partial class MainWindow : Window
   {
     if (!_storageAvailable)
     {
-      StorageStatusText.Text = "Sauvegarde désactivée : le fichier de données n'a pas pu être lu.";
+      SetStorageStatus("storageDisabled");
       return;
     }
 
@@ -414,15 +437,15 @@ public partial class MainWindow : Window
       Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_dataPath)!);
       var json = JsonSerializer.Serialize(_personalities, new JsonSerializerOptions { WriteIndented = true });
       File.WriteAllText(_dataPath, json);
-      StorageStatusText.Text = "Vos personnalités sont sauvegardées automatiquement sur cet ordinateur.";
+      SetStorageStatus("storageSaved");
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
-      StorageStatusText.Text = "La sauvegarde a échoué. Les modifications restent visibles jusqu'à la fermeture.";
+      SetStorageStatus("storageSaveFailed");
       MessageBox.Show(
         this,
-        $"Impossible de sauvegarder les personnalités.\n\n{exception.Message}",
-        "Erreur de sauvegarde",
+        Text("saveErrorMessage", exception.Message),
+        Text("saveErrorTitle"),
         MessageBoxButton.OK,
         MessageBoxImage.Error);
     }
@@ -430,18 +453,88 @@ public partial class MainWindow : Window
 
   private void UpdatePeopleCount()
   {
-    PeopleCountText.Text = _personalities.Count == 1
-      ? "1 personnalité"
-      : $"{_personalities.Count} personnalités";
+    PeopleCountText.Text = Text(
+      _personalities.Count == 1 ? "personSingular" : "personPlural",
+      _personalities.Count.ToString(CultureInfo.CurrentCulture));
   }
 
   private void UpdateZoomLabels()
   {
     var interval = GetTickInterval(ZoomLevels[_zoomIndex]);
     ScaleLabelText.Text = interval == 1
-      ? "1 graduation par an"
-      : $"1 graduation tous les {interval} ans";
+      ? Text("tickPerYear")
+      : Text("tickEveryYears", interval);
     ZoomLevelText.Text = $"× {ZoomLevels[_zoomIndex]:0.#}";
+  }
+
+  private void ApplyLanguage()
+  {
+    LanguageLabelText.Text = Text("languageLabel");
+    LanguageComboBox.ToolTip = Text("languageLabel");
+    AppSubtitleText.Text = Text("appSubtitle");
+    AddPersonText.Text = Text("addPerson");
+    MainHeadingText.Text = Text("mainHeading");
+    MainDescriptionText.Text = Text("mainDescription");
+    ScaleHeadingText.Text = Text("scaleHeading");
+    ZoomOutButton.ToolTip = Text("zoomOut");
+    ZoomInButton.ToolTip = Text("zoomIn");
+    TimelineTipText.Text = Text("timelineTip");
+    SetStorageStatus(_storageStatusKey);
+    UpdatePeopleCount();
+    UpdateZoomLabels();
+  }
+
+  private void SetStorageStatus(string key)
+  {
+    _storageStatusKey = key;
+    StorageStatusText.Text = Text(key);
+  }
+
+  private UiLanguage LoadPreferredLanguage()
+  {
+    try
+    {
+      if (File.Exists(_languagePath) &&
+          LanguageCatalog.TryParse(File.ReadAllText(_languagePath), out var language))
+        return language;
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+      MessageBox.Show(
+        this,
+        TextFor(UiLanguage.French, "languageLoadError", exception.Message),
+        "VIPTimeTrack",
+        MessageBoxButton.OK,
+        MessageBoxImage.Warning);
+    }
+
+    return UiLanguage.French;
+  }
+
+  private void SavePreferredLanguage()
+  {
+    try
+    {
+      Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_languagePath)!);
+      File.WriteAllText(_languagePath, LanguageCatalog.Code(_language));
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+      MessageBox.Show(
+        this,
+        Text("languageSaveError", exception.Message),
+        "VIPTimeTrack",
+        MessageBoxButton.OK,
+        MessageBoxImage.Warning);
+    }
+  }
+
+  private void SelectLanguage(UiLanguage language)
+  {
+    var code = LanguageCatalog.Code(language);
+    LanguageComboBox.SelectedItem = LanguageComboBox.Items
+      .OfType<ComboBoxItem>()
+      .FirstOrDefault(item => item.Tag?.ToString() == code);
   }
 
   private void ScrollToYear(double year)
@@ -458,9 +551,20 @@ public partial class MainWindow : Window
   private static int GetLifeEnd(Personality person) =>
     Math.Max(person.DeathYear ?? DateTime.Now.Year, person.BirthYear);
 
-  private static string FormatYear(int year) => year < 0
-    ? $"{Math.Abs(year)} av. J.-C."
-    : year == 0 ? "1 av. J.-C." : year.ToString();
+  private string FormatYear(int year) => year <= 0
+    ? Text("bcYear", year == 0 ? 1 : Math.Abs(year))
+    : year.ToString(CultureInfo.CurrentCulture);
+
+  private string Text(string key, params object[] arguments) =>
+    TextFor(_language, key, arguments);
+
+  private static string TextFor(UiLanguage language, string key, params object[] arguments)
+  {
+    var text = LanguageCatalog.Get(language, key);
+    return arguments.Length == 0
+      ? text
+      : string.Format(CultureInfo.CurrentCulture, text, arguments);
+  }
 }
 
 public sealed class Personality
