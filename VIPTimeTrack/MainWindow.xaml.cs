@@ -267,7 +267,10 @@ public partial class MainWindow : Window
         }
       };
 
-      Canvas.SetLeft(today, currentX - 40);
+      today.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+      var badgeWidth = today.DesiredSize.Width;
+      var maxLeft = Math.Max(0, TimelineCanvas.Width - badgeWidth);
+      Canvas.SetLeft(today, Math.Clamp(currentX - badgeWidth - 8, 0, maxLeft));
       Canvas.SetTop(today, 0);
       TimelineCanvas.Children.Add(today);
     }
