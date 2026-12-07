@@ -6,7 +6,8 @@ public partial class PersonalityDialog : Window
 {
   private readonly UiLanguage _language;
 
-  public string PersonName { get; private set; } = string.Empty;
+  public string FirstName { get; private set; } = string.Empty;
+  public string LastName { get; private set; } = string.Empty;
   public string Domain { get; private set; } = string.Empty;
   public int BirthYear { get; private set; }
   public int? DeathYear { get; private set; }
@@ -16,16 +17,24 @@ public partial class PersonalityDialog : Window
     _language = language;
     InitializeComponent();
     ApplyLanguage();
-    Loaded += (_, _) => NameTextBox.Focus();
+    Loaded += (_, _) => FirstNameTextBox.Focus();
   }
 
   private void Add_Click(object sender, RoutedEventArgs e)
   {
-    var name = NameTextBox.Text.Trim();
-    if (name.Length == 0)
+    var firstName = FirstNameTextBox.Text.Trim();
+    if (firstName.Length == 0)
     {
-      ShowValidation("nameRequired");
-      NameTextBox.Focus();
+      ShowValidation("firstNameRequired");
+      FirstNameTextBox.Focus();
+      return;
+    }
+
+    var lastName = LastNameTextBox.Text.Trim();
+    if (lastName.Length == 0)
+    {
+      ShowValidation("lastNameRequired");
+      LastNameTextBox.Focus();
       return;
     }
 
@@ -61,7 +70,8 @@ public partial class PersonalityDialog : Window
       deathYear = parsedDeathYear;
     }
 
-    PersonName = name;
+    FirstName = firstName;
+    LastName = lastName;
     Domain = DomainTextBox.Text.Trim();
     BirthYear = birthYear;
     DeathYear = deathYear;
@@ -73,7 +83,8 @@ public partial class PersonalityDialog : Window
     Title = LanguageCatalog.Get(_language, "dialogTitle");
     DialogHeadingText.Text = LanguageCatalog.Get(_language, "dialogTitle");
     DialogSubtitleText.Text = LanguageCatalog.Get(_language, "dialogSubtitle");
-    NameLabelText.Text = LanguageCatalog.Get(_language, "nameLabel");
+    FirstNameLabelText.Text = LanguageCatalog.Get(_language, "firstNameLabel");
+    LastNameLabelText.Text = LanguageCatalog.Get(_language, "lastNameLabel");
     DomainLabelText.Text = LanguageCatalog.Get(_language, "domainLabel");
     BirthLabelText.Text = LanguageCatalog.Get(_language, "birthLabel");
     DeathLabelText.Text = LanguageCatalog.Get(_language, "deathLabel");

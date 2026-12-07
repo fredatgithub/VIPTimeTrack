@@ -74,7 +74,8 @@ public partial class MainWindow : Window
 
     var personality = new Personality
     {
-      Name = dialog.PersonName,
+      FirstName = dialog.FirstName,
+      LastName = dialog.LastName,
       Domain = dialog.Domain,
       BirthYear = dialog.BirthYear,
       DeathYear = dialog.DeathYear
@@ -168,7 +169,7 @@ public partial class MainWindow : Window
       var visiblePeople = _personalities
         .Where(person => person.BirthYear <= currentYear)
         .OrderBy(person => person.BirthYear)
-        .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase)
+        .ThenBy(person => person.FullName, StringComparer.CurrentCultureIgnoreCase)
         .ToList();
       var startYear = visiblePeople.Count == 0
         ? todayCoordinate - 125
@@ -294,12 +295,12 @@ public partial class MainWindow : Window
       var endLabel = person.DeathYear is null || person.DeathYear >= currentYear
         ? Text("today")
         : FormatYear(person.DeathYear.Value);
-      var tooltip = $"{person.Name}\n{FormatYear(person.BirthYear)} – {endLabel}" +
+      var tooltip = $"{person.FullName}\n{FormatYear(person.BirthYear)} – {endLabel}" +
         (string.IsNullOrWhiteSpace(person.Domain) ? string.Empty : $"\n{person.Domain}");
 
       var name = new TextBlock
       {
-        Text = person.Name,
+        Text = person.FullName,
         Width = 180,
         TextTrimming = TextTrimming.CharacterEllipsis,
         FontSize = 13,
@@ -413,7 +414,7 @@ public partial class MainWindow : Window
     {
       var answer = MessageBox.Show(
         this,
-        Text("confirmDeleteMessage", person.Name),
+        Text("confirmDeleteMessage", person.FullName),
         Text("confirmDeleteTitle"),
         MessageBoxButton.YesNo,
         MessageBoxImage.Question);
@@ -440,7 +441,7 @@ public partial class MainWindow : Window
       var loadedPeople = JsonSerializer.Deserialize<List<Personality>>(json) ?? [];
       _personalities.AddRange(loadedPeople.Where(person =>
         person is not null &&
-        !string.IsNullOrWhiteSpace(person.Name) &&
+        !string.IsNullOrWhiteSpace(person.FullName) &&
         person.BirthYear != 0 &&
         person.BirthYear is >= -10000 and <= 9999 &&
         (person.DeathYear is null || person.DeathYear >= person.BirthYear)));
