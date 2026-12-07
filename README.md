@@ -27,3 +27,33 @@ A WPF application for placing notable people on a timeline.
 - The selected language is stored in `language.txt` in the same directory.
 - The window size, position, and state are stored in `window-settings.json` in the same directory.
 - Right-click a person to edit their information or remove them from the timeline.
+
+## Español
+
+Aplicación WPF para situar a personas destacadas en una línea de tiempo.
+
+- Añade una persona con su nombre, apellido y fechas de nacimiento y, si se conoce, de fallecimiento. Selecciona el día y el mes, e introduce el año; usa un año negativo para las fechas a. C.
+- Se conservan los registros antiguos que solo contienen el año y se muestran con esa precisión.
+- Amplía o reduce la escala con los botones `+` y `−` o con `Ctrl` + la rueda del ratón. Las marcas se ajustan desde siglos hasta años.
+- La línea de tiempo termina hoy: no se muestran marcas futuras y los periodos que continúan después de hoy se recortan.
+- Elige francés, inglés, español o alemán en el menú de idioma; la selección se guarda.
+- Desplázate horizontalmente para explorar distintas épocas.
+- Las personas se guardan automáticamente en `personalities.json`, en el directorio de la aplicación.
+- El idioma seleccionado se guarda en `language.txt`, en el mismo directorio.
+- El tamaño, la posición y el estado de la ventana se guardan en `window-settings.json`, en el mismo directorio.
+- Haz clic con el botón derecho en una persona para editar su información o eliminarla de la línea de tiempo.
+
+## Deutsch
+
+Eine WPF-Anwendung, um bekannte Persönlichkeiten auf einer Zeitleiste einzuordnen.
+
+- Fügen Sie eine Person mit Vorname, Nachname, Geburtsdatum und optionalem Todesdatum hinzu. Wählen Sie Tag und Monat aus und geben Sie das Jahr ein; für Daten v. Chr. verwenden Sie ein negatives Jahr.
+- Ältere Einträge, die nur ein Jahr enthalten, bleiben erhalten und werden weiterhin mit dieser Genauigkeit angezeigt.
+- Mit den Schaltflächen `+` und `−` oder `Strg` + Mausrad können Sie die Ansicht vergrößern oder verkleinern. Die Skala passt sich von Jahrhunderten bis zu einzelnen Jahren an.
+- Die Zeitleiste endet heute: Es werden keine zukünftigen Markierungen angezeigt und darüber hinausgehende Lebenszeiträume werden abgeschnitten.
+- Wählen Sie im Sprachmenü Französisch, Englisch, Spanisch oder Deutsch aus; die Auswahl wird gespeichert.
+- Scrollen Sie horizontal, um verschiedene Epochen zu erkunden.
+- Persönlichkeiten werden automatisch in `personalities.json` im Anwendungsverzeichnis gespeichert.
+- Die ausgewählte Sprache wird in `language.txt` im selben Verzeichnis gespeichert.
+- Größe, Position und Zustand des Fensters werden in `window-settings.json` im selben Verzeichnis gespeichert.
+- Klicken Sie mit der rechten Maustaste auf eine Person, um ihre Angaben zu bearbeiten oder sie von der Zeitleiste zu entfernen.
