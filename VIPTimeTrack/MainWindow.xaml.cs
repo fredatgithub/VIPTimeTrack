@@ -161,33 +161,37 @@ public partial class MainWindow : Window
       TimelineCanvas.Children.Clear();
       _pixelsPerYear = ZoomLevels[_zoomIndex];
 
-      var currentYear = DateTime.Now.Year;
-      var startYear = _personalities.Count == 0
-        ? currentYear - 125d
-        : _personalities.Min(person => person.BirthYear) - 25d;
-      var endYear = _personalities.Count == 0
-        ? currentYear + 125d
-        : Math.Max(currentYear, _personalities.Max(GetLifeEnd)) + 25d;
+      var today = DateTime.Today;
+      var currentYear = today.Year;
+      var todayCoordinate = currentYear +
+        (today.DayOfYear - 1d) / (DateTime.IsLeapYear(currentYear) ? 366 : 365);
+      var visiblePeople = _personalities
+        .Where(person => person.BirthYear <= currentYear)
+        .OrderBy(person => person.BirthYear)
+        .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
+      var startYear = visiblePeople.Count == 0
+        ? todayCoordinate - 125
+        : visiblePeople.Min(person => person.BirthYear) - 25d;
+      var endYear = todayCoordinate;
 
       var minimumSpan = Math.Max(150d, TimelineScrollViewer.ViewportWidth / _pixelsPerYear);
       if (endYear - startYear < minimumSpan)
       {
-        var midpoint = (startYear + endYear) / 2;
-        startYear = midpoint - minimumSpan / 2;
-        endYear = midpoint + minimumSpan / 2;
+        startYear = endYear - minimumSpan;
       }
 
       _timelineStartYear = startYear;
       var timelineWidth = Math.Max(1, (endYear - startYear) * _pixelsPerYear);
-      var lanes = AssignLanes(_pixelsPerYear);
+      var lanes = AssignLanes(visiblePeople, _pixelsPerYear, currentYear, todayCoordinate);
       var timelineHeight = Math.Max(220, 92 + lanes.Count * 78);
       TimelineCanvas.Width = timelineWidth;
       TimelineCanvas.Height = timelineHeight;
 
-      DrawYearScale(startYear, endYear, timelineHeight);
-      DrawPersonalities(startYear, lanes);
+      DrawYearScale(startYear, endYear, timelineHeight, currentYear, todayCoordinate);
+      DrawPersonalities(startYear, lanes, visiblePeople, currentYear, todayCoordinate);
 
-      if (_personalities.Count == 0)
+      if (visiblePeople.Count == 0)
       {
         DrawEmptyState(timelineWidth);
       }
@@ -200,7 +204,12 @@ public partial class MainWindow : Window
     }
   }
 
-  private void DrawYearScale(double startYear, double endYear, double height)
+  private void DrawYearScale(
+    double startYear,
+    double endYear,
+    double height,
+    int currentYear,
+    double todayCoordinate)
   {
     const double axisY = 58;
     var interval = GetTickInterval(_pixelsPerYear);
@@ -214,7 +223,7 @@ public partial class MainWindow : Window
     for (var year = firstTick; year <= lastTick; year += interval)
     {
       var x = (year - startYear) * _pixelsPerYear;
-      var isCurrentYear = year == DateTime.Now.Year;
+      var isCurrentYear = year == currentYear;
 
       TimelineCanvas.Children.Add(new Line
       {
@@ -241,7 +250,7 @@ public partial class MainWindow : Window
       TimelineCanvas.Children.Add(label);
     }
 
-    var currentX = (DateTime.Now.Year - startYear) * _pixelsPerYear;
+    var currentX = (todayCoordinate - startYear) * _pixelsPerYear;
     if (currentX >= 0 && currentX <= TimelineCanvas.Width)
     {
       var today = new Border
@@ -264,22 +273,25 @@ public partial class MainWindow : Window
     }
   }
 
-  private void DrawPersonalities(double startYear, IReadOnlyList<int> lanes)
+  private void DrawPersonalities(
+    double startYear,
+    IReadOnlyList<int> lanes,
+    IReadOnlyList<Personality> people,
+    int currentYear,
+    double todayCoordinate)
   {
-    var orderedPeople = _personalities
-      .OrderBy(person => person.BirthYear)
-      .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase)
-      .ToList();
-
-    for (var index = 0; index < orderedPeople.Count; index++)
+    for (var index = 0; index < people.Count; index++)
     {
-      var person = orderedPeople[index];
+      var person = people[index];
       var color = PersonBrushes[index % PersonBrushes.Length];
       var birthX = (person.BirthYear - startYear) * _pixelsPerYear;
-      var endYear = GetLifeEnd(person);
+      var endYear = GetVisibleLifeEnd(person, currentYear, todayCoordinate);
       var lifeWidth = Math.Max(8, (endYear - person.BirthYear) * _pixelsPerYear);
       var rowY = 84 + lanes[index] * 78;
-      var tooltip = $"{person.Name}\n{FormatYear(person.BirthYear)} – {FormatYear(endYear)}" +
+      var endLabel = person.DeathYear is null || person.DeathYear >= currentYear
+        ? Text("today")
+        : FormatYear(person.DeathYear.Value);
+      var tooltip = $"{person.Name}\n{FormatYear(person.BirthYear)} – {endLabel}" +
         (string.IsNullOrWhiteSpace(person.Domain) ? string.Empty : $"\n{person.Domain}");
 
       var name = new TextBlock
@@ -301,7 +313,7 @@ public partial class MainWindow : Window
       var details = new TextBlock
       {
         Text = string.IsNullOrWhiteSpace(person.Domain)
-          ? $"{FormatYear(person.BirthYear)} – {FormatYear(endYear)}"
+          ? $"{FormatYear(person.BirthYear)} – {endLabel}"
           : person.Domain,
         Width = 180,
         TextTrimming = TextTrimming.CharacterEllipsis,
@@ -360,17 +372,21 @@ public partial class MainWindow : Window
     TimelineCanvas.Children.Add(message);
   }
 
-  private List<int> AssignLanes(double pixelsPerYear)
+  private List<int> AssignLanes(
+    IReadOnlyList<Personality> people,
+    double pixelsPerYear,
+    int currentYear,
+    double todayCoordinate)
   {
     var laneEnds = new List<double>();
     var lanes = new List<int>();
     var labelWidthInYears = 170 / pixelsPerYear;
 
-    foreach (var person in _personalities
-      .OrderBy(person => person.BirthYear)
-      .ThenBy(person => person.Name, StringComparer.CurrentCultureIgnoreCase))
+    foreach (var person in people)
     {
-      var end = Math.Max(GetLifeEnd(person), person.BirthYear + labelWidthInYears);
+      var end = Math.Max(
+        GetVisibleLifeEnd(person, currentYear, todayCoordinate),
+        person.BirthYear + labelWidthInYears);
       var lane = laneEnds.FindIndex(laneEnd => person.BirthYear > laneEnd);
       if (lane < 0)
       {
@@ -649,8 +665,13 @@ public partial class MainWindow : Window
       .DefaultIfEmpty(TickIntervals[^1])
       .First();
 
-  private static int GetLifeEnd(Personality person) =>
-    Math.Max(person.DeathYear ?? DateTime.Now.Year, person.BirthYear);
+  private static double GetVisibleLifeEnd(Personality person, int currentYear, double todayCoordinate)
+  {
+    if (person.DeathYear is null || person.DeathYear >= currentYear)
+      return todayCoordinate;
+
+    return Math.Max(person.BirthYear, person.DeathYear.Value);
+  }
 
   private string FormatYear(int year) => year <= 0
     ? Text("bcYear", year == 0 ? 1 : Math.Abs(year))
