@@ -1,0 +1,542 @@
+[
+  {
+    "FirstName": "Albert",
+    "LastName": "Einstein",
+    "Name": "Albert Einstein",
+    "Domain": "Physicien",
+    "BirthDate": {
+      "Day": 14,
+      "Month": 3,
+      "Year": 1879,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 18,
+      "Month": 4,
+      "Year": 1955,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1879,
+    "DeathYear": 1955
+  },
+  {
+    "FirstName": "Jules",
+    "LastName": "Verne",
+    "Name": "Jules Verne",
+    "Domain": "\u00E9crivain",
+    "BirthDate": {
+      "Day": 8,
+      "Month": 2,
+      "Year": 1828,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 24,
+      "Month": 3,
+      "Year": 1905,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1828,
+    "DeathYear": 1905
+  },
+  {
+    "FirstName": "Wolfgang",
+    "LastName": "Amadeus Mozart",
+    "Name": "Wolfgang Amadeus Mozart",
+    "Domain": "compositeur, pianiste, violoniste, organiste et chef d\u0027orchestre autrichien (1756\u20141791)",
+    "BirthDate": {
+      "Day": 27,
+      "Month": 1,
+      "Year": 1756,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 5,
+      "Month": 12,
+      "Year": 1791,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1756,
+    "DeathYear": 1791
+  },
+  {
+    "FirstName": "Nicolas",
+    "LastName": "Copernic",
+    "Name": "Nicolas Copernic",
+    "Domain": "astronome polonais, \u00E9galement chanoine, m\u00E9decin et math\u00E9maticien",
+    "BirthDate": {
+      "Day": 19,
+      "Month": 2,
+      "Year": 1473,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 24,
+      "Month": 5,
+      "Year": 1543,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1473,
+    "DeathYear": 1543
+  },
+  {
+    "FirstName": "Siddhartha",
+    "LastName": "Gautama - Boudha",
+    "Name": "Siddhartha Gautama - Boudha",
+    "Domain": "philosophe indien fondateur du bouddhisme (623 ou 563 av. J.-C. \u2013 543 ou 483 av. J.-C.)",
+    "BirthDate": {
+      "Day": 8,
+      "Month": 4,
+      "Year": -563,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -483,
+      "IsYearOnly": true
+    },
+    "BirthYear": -563,
+    "DeathYear": -483
+  },
+  {
+    "FirstName": "Platon",
+    "LastName": "Philosophe",
+    "Name": "Platon Philosophe",
+    "Domain": "philosophe grec du IVe si\u00E8cle avant notre \u00E8re",
+    "BirthDate": {
+      "Day": 7,
+      "Month": 5,
+      "Year": -427,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -347,
+      "IsYearOnly": true
+    },
+    "BirthYear": -427,
+    "DeathYear": -347
+  },
+  {
+    "FirstName": "Socrate",
+    "LastName": "Philosophe",
+    "Name": "Socrate Philosophe",
+    "Domain": "philosophe de la Gr\u00E8ce antique",
+    "BirthDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -470,
+      "IsYearOnly": true
+    },
+    "DeathDate": {
+      "Day": 15,
+      "Month": 2,
+      "Year": -399,
+      "IsYearOnly": false
+    },
+    "BirthYear": -470,
+    "DeathYear": -399
+  },
+  {
+    "FirstName": "Hippocrate",
+    "LastName": "de Kos",
+    "Name": "Hippocrate de Kos",
+    "Domain": "m\u00E9decin grec du si\u00E8cle de P\u00E9ricl\u00E8s (vers 460-vers\u2009370 avant JC)",
+    "BirthDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -460,
+      "IsYearOnly": true
+    },
+    "DeathDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -370,
+      "IsYearOnly": true
+    },
+    "BirthYear": -460,
+    "DeathYear": -370
+  },
+  {
+    "FirstName": "Pythagore",
+    "LastName": "Philosophe",
+    "Name": "Pythagore Philosophe",
+    "Domain": "philosophe et math\u00E9maticien grec (vers 580-vers 495 avant JC)",
+    "BirthDate": {
+      "Day": 1,
+      "Month": 1,
+      "Year": -580,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 1,
+      "Month": 1,
+      "Year": -495,
+      "IsYearOnly": false
+    },
+    "BirthYear": -580,
+    "DeathYear": -495
+  },
+  {
+    "FirstName": "Aristote",
+    "LastName": "Philosophe",
+    "Name": "Aristote Philosophe",
+    "Domain": "philosophe grec de l\u0027Antiquit\u00E9 (384-322 av. J.-C.)",
+    "BirthDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -384,
+      "IsYearOnly": true
+    },
+    "DeathDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -322,
+      "IsYearOnly": true
+    },
+    "BirthYear": -384,
+    "DeathYear": -322
+  },
+  {
+    "FirstName": "Louis",
+    "LastName": "II de Bourbon-Cond\u00E9",
+    "Name": "Louis II de Bourbon-Cond\u00E9",
+    "Domain": "prince de sang royal fran\u00E7ais et personnalit\u00E9 politique (1621-1686)",
+    "BirthDate": {
+      "Day": 8,
+      "Month": 9,
+      "Year": 1621,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 11,
+      "Month": 12,
+      "Year": 1686,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1621,
+    "DeathYear": 1686
+  },
+  {
+    "FirstName": "Jean",
+    "LastName": "de La Fontaine",
+    "Name": "Jean de La Fontaine",
+    "Domain": "po\u00E8te, fabuliste et conteur fran\u00E7ais",
+    "BirthDate": {
+      "Day": 8,
+      "Month": 7,
+      "Year": 1621,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 13,
+      "Month": 4,
+      "Year": 1695,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1621,
+    "DeathYear": 1695
+  },
+  {
+    "FirstName": "Jean",
+    "LastName": "Racine",
+    "Name": "Jean Racine",
+    "Domain": "dramaturge, po\u00E8te et historiographe fran\u00E7ais (1639-1699)",
+    "BirthDate": {
+      "Day": 22,
+      "Month": 12,
+      "Year": 1639,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 21,
+      "Month": 4,
+      "Year": 1699,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1639,
+    "DeathYear": 1699
+  },
+  {
+    "FirstName": "Andr\u00E9",
+    "LastName": "Malraux",
+    "Name": "Andr\u00E9 Malraux",
+    "Domain": "\u00E9crivain et homme politique fran\u00E7ais",
+    "BirthDate": {
+      "Day": 3,
+      "Month": 11,
+      "Year": 1901,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 23,
+      "Month": 11,
+      "Year": 1976,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1901,
+    "DeathYear": 1976
+  },
+  {
+    "FirstName": "L\u00E9onard",
+    "LastName": "de Vinci",
+    "Name": "L\u00E9onard de Vinci",
+    "Domain": "peintre, sculpteur, architecte et ing\u00E9nieur, th\u00E9oricien de l\u0027art et chercheur scientifique toscan",
+    "BirthDate": {
+      "Day": 15,
+      "Month": 4,
+      "Year": 1452,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 2,
+      "Month": 5,
+      "Year": 1519,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1452,
+    "DeathYear": 1519
+  },
+  {
+    "FirstName": "Galil\u00E9e",
+    "LastName": "Physicien",
+    "Name": "Galil\u00E9e Physicien",
+    "Domain": "physicien, philosophe et astronome italien",
+    "BirthDate": {
+      "Day": 15,
+      "Month": 2,
+      "Year": 1564,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 8,
+      "Month": 1,
+      "Year": 1642,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1564,
+    "DeathYear": 1642
+  },
+  {
+    "FirstName": "Isaac",
+    "LastName": "Newton",
+    "Name": "Isaac Newton",
+    "Domain": "philosophe, math\u00E9maticien, physicien, alchimiste, astronome et th\u00E9ologien anglais",
+    "BirthDate": {
+      "Day": 25,
+      "Month": 12,
+      "Year": 1642,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 31,
+      "Month": 3,
+      "Year": 1727,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1642,
+    "DeathYear": 1727
+  },
+  {
+    "FirstName": "Ptol\u00E9m\u00E9e",
+    "LastName": "Ier",
+    "Name": "Ptol\u00E9m\u00E9e Ier",
+    "Domain": "g\u00E9n\u00E9ral mac\u00E9donien et roi d\u0027\u00C9gypte (vers 368 BC-283 BC)",
+    "BirthDate": {
+      "Day": 1,
+      "Month": 1,
+      "Year": -368,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 1,
+      "Month": 1,
+      "Year": -283,
+      "IsYearOnly": false
+    },
+    "BirthYear": -368,
+    "DeathYear": -283
+  },
+  {
+    "FirstName": "Alexandre",
+    "LastName": "le Grand",
+    "Name": "Alexandre le Grand",
+    "Domain": "roi de Mac\u00E9doine et conqu\u00E9rant de la Perse ach\u00E9m\u00E9nide (356-323 av. J.-C.)",
+    "BirthDate": {
+      "Day": 20,
+      "Month": 7,
+      "Year": -356,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 10,
+      "Month": 6,
+      "Year": -323,
+      "IsYearOnly": false
+    },
+    "BirthYear": -356,
+    "DeathYear": -323
+  },
+  {
+    "FirstName": "Ludwig",
+    "LastName": "van Beethoven",
+    "Name": "Ludwig van Beethoven",
+    "Domain": "compositeur classique et romantique allemand",
+    "BirthDate": {
+      "Day": 16,
+      "Month": 12,
+      "Year": 1770,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 26,
+      "Month": 3,
+      "Year": 1827,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1770,
+    "DeathYear": 1827
+  },
+  {
+    "FirstName": "George",
+    "LastName": "Washington",
+    "Name": "George Washington",
+    "Domain": "Militaire, planteur esclavagiste et homme d\u0027\u00C9tat am\u00E9ricain.",
+    "BirthDate": {
+      "Day": 22,
+      "Month": 2,
+      "Year": 1732,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 14,
+      "Month": 12,
+      "Year": 1799,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1732,
+    "DeathYear": 1799
+  },
+  {
+    "FirstName": "Abraham",
+    "LastName": "Lincoln",
+    "Name": "Abraham Lincoln",
+    "Domain": "16e pr\u00E9sident des \u00C9tats-Unis",
+    "BirthDate": {
+      "Day": 12,
+      "Month": 2,
+      "Year": 1809,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 15,
+      "Month": 4,
+      "Year": 1865,
+      "IsYearOnly": false
+    },
+    "BirthYear": 1809,
+    "DeathYear": 1865
+  },
+  {
+    "FirstName": "Archim\u00E8de",
+    "LastName": "De Syracuse",
+    "Name": "Archim\u00E8de De Syracuse",
+    "Domain": "physicien et math\u00E9maticien grec de Sicile (vers 287-212 av. J.-C.)",
+    "BirthDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -287,
+      "IsYearOnly": true
+    },
+    "DeathDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -212,
+      "IsYearOnly": true
+    },
+    "BirthYear": -287,
+    "DeathYear": -212
+  },
+  {
+    "FirstName": "Jules",
+    "LastName": "C\u00E9sar",
+    "Name": "Jules C\u00E9sar",
+    "Domain": "g\u00E9n\u00E9ral et homme d\u0027\u00C9tat romain, n\u00E9 le 12 ou 13 juillet -100",
+    "BirthDate": {
+      "Day": 12,
+      "Month": 7,
+      "Year": -100,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 15,
+      "Month": 3,
+      "Year": -44,
+      "IsYearOnly": false
+    },
+    "BirthYear": -100,
+    "DeathYear": -44
+  },
+  {
+    "FirstName": "Marcus",
+    "LastName": "Junius Brutus",
+    "Name": "Marcus Junius Brutus",
+    "Domain": "s\u00E9nateur romain, juriste et philosophe de la fin de la R\u00E9publique, meurtrier de Jules C\u00E9sar",
+    "BirthDate": {
+      "Day": 0,
+      "Month": 0,
+      "Year": -85,
+      "IsYearOnly": true
+    },
+    "DeathDate": {
+      "Day": 23,
+      "Month": 10,
+      "Year": -42,
+      "IsYearOnly": false
+    },
+    "BirthYear": -85,
+    "DeathYear": -42
+  },
+  {
+    "FirstName": "Marc",
+    "LastName": "Aur\u00E8le",
+    "Name": "Marc Aur\u00E8le",
+    "Domain": "empereur romain de 161 \u00E0 180 et philosophe sto\u00EFcien",
+    "BirthDate": {
+      "Day": 26,
+      "Month": 4,
+      "Year": 121,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 17,
+      "Month": 3,
+      "Year": 180,
+      "IsYearOnly": false
+    },
+    "BirthYear": 121,
+    "DeathYear": 180
+  },
+  {
+    "FirstName": "J\u00E9sus",
+    "LastName": "Christ",
+    "Name": "J\u00E9sus Christ",
+    "Domain": "Messie, n\u00E9 entre le 7 et l\u0027ann\u00E9e 5 av. J.-C. du calendrier julien et mort entre le 30 et 33 avril",
+    "BirthDate": {
+      "Day": 5,
+      "Month": 4,
+      "Year": -7,
+      "IsYearOnly": false
+    },
+    "DeathDate": {
+      "Day": 30,
+      "Month": 4,
+      "Year": 30,
+      "IsYearOnly": false
+    },
+    "BirthYear": -7,
+    "DeathYear": 30
+  }
+]

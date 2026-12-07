@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Reflection;
+using Microsoft.Win32;
 
 namespace VIPTimeTrack;
 
@@ -100,6 +101,154 @@ public partial class MainWindow : Window
     var deathCoordinate = Math.Min(dialog.DeathDate?.ToTimelineCoordinate() ?? GetTodayCoordinate(), GetTodayCoordinate());
     var centerYear = (birthCoordinate + deathCoordinate) / 2d;
     Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
+  }
+
+  private void ImportPeople_Click(object sender, RoutedEventArgs e)
+  {
+    if (!_storageAvailable)
+    {
+      MessageBox.Show(this, Text("storageDisabled"), Text("importExportTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+      return;
+    }
+
+    var dialog = new OpenFileDialog
+    {
+      Filter = Text("jsonFileFilter"),
+      Title = Text("importExportTitle"),
+      Multiselect = false
+    };
+    if (dialog.ShowDialog(this) != true)
+      return;
+
+    try
+    {
+      var importedPeople = JsonSerializer.Deserialize<List<Personality>>(File.ReadAllText(dialog.FileName));
+      if (importedPeople is null)
+      {
+        MessageBox.Show(this, Text("importInvalid"), Text("importExportTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        return;
+      }
+
+      if (importedPeople.Count == 0)
+      {
+        MessageBox.Show(this, Text("importEmpty"), Text("importExportTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+        return;
+      }
+
+      var peopleToAdd = new List<Personality>();
+      var duplicateCount = 0;
+      foreach (var person in importedPeople)
+      {
+        if (person is null)
+        {
+          MessageBox.Show(this, Text("importInvalid"), Text("importExportTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+          return;
+        }
+
+        person.MigrateLegacyDates();
+        if (!IsValidPerson(person))
+        {
+          MessageBox.Show(this, Text("importInvalid"), Text("importExportTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+          return;
+        }
+
+        if (_personalities.Any(existing => IsSamePerson(existing, person)) ||
+            peopleToAdd.Any(existing => IsSamePerson(existing, person)))
+        {
+          duplicateCount++;
+          continue;
+        }
+
+        peopleToAdd.Add(person);
+      }
+
+      if (peopleToAdd.Count > 0)
+      {
+        _personalities.AddRange(peopleToAdd);
+        UpdatePeopleCount();
+        RenderTimeline();
+        if (!SavePersonalities())
+          return;
+      }
+
+      MessageBox.Show(
+        this,
+        Text("importSummary", peopleToAdd.Count, duplicateCount),
+        Text("importExportTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Information);
+    }
+    catch (Exception exception) when (
+      exception is IOException or UnauthorizedAccessException or JsonException)
+    {
+      MessageBox.Show(
+        this,
+        Text("importError", exception.Message),
+        Text("importExportTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Error);
+    }
+  }
+
+  private void ExportPeople_Click(object sender, RoutedEventArgs e)
+  {
+    var dialog = new SaveFileDialog
+    {
+      Filter = Text("jsonFileFilter"),
+      Title = Text("importExportTitle"),
+      DefaultExt = ".json",
+      AddExtension = true,
+      FileName = "personalities.json",
+      OverwritePrompt = true
+    };
+    if (dialog.ShowDialog(this) != true)
+      return;
+
+    try
+    {
+      var json = JsonSerializer.Serialize(_personalities, new JsonSerializerOptions { WriteIndented = true });
+      File.WriteAllText(dialog.FileName, json);
+      MessageBox.Show(
+        this,
+        Text("exportSuccess"),
+        Text("importExportTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Information);
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+    {
+      MessageBox.Show(
+        this,
+        Text("exportError", exception.Message),
+        Text("importExportTitle"),
+        MessageBoxButton.OK,
+        MessageBoxImage.Error);
+    }
+  }
+
+  private void ClearTimeline_Click(object sender, RoutedEventArgs e)
+  {
+    if (_personalities.Count == 0)
+        return;
+
+    if (!_storageAvailable)
+    {
+        MessageBox.Show(this, Text("storageDisabled"), Text("confirmClearTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        return;
+    }
+
+    var answer = MessageBox.Show(
+        this,
+        Text("confirmClearMessage", _personalities.Count),
+        Text("confirmClearTitle"),
+        MessageBoxButton.YesNo,
+        MessageBoxImage.Warning);
+    if (answer != MessageBoxResult.Yes || !SavePersonalities(Array.Empty<Personality>()))
+        return;
+
+    _personalities.Clear();
+    UpdatePeopleCount();
+    RenderTimeline();
   }
 
   private async void WikipediaSearch_Click(object sender, RoutedEventArgs e) =>
@@ -539,12 +688,7 @@ public partial class MainWindow : Window
           continue;
 
         person.MigrateLegacyDates();
-        if (string.IsNullOrWhiteSpace(person.FullName) ||
-            person.BirthDate is null ||
-            !person.BirthDate.IsValid() ||
-            (person.DeathDate is not null &&
-              (!person.DeathDate.IsValid() ||
-                person.DeathDate.ToTimelineCoordinate() < person.BirthDate.ToTimelineCoordinate())))
+        if (!IsValidPerson(person))
           continue;
 
         _personalities.Add(person);
@@ -563,20 +707,51 @@ public partial class MainWindow : Window
     }
   }
 
-  private void SavePersonalities()
+  private static bool IsValidPerson(Personality person) =>
+    !string.IsNullOrWhiteSpace(person.FullName) &&
+    person.BirthDate is not null &&
+    person.BirthDate.IsValid() &&
+    (person.DeathDate is null ||
+      (person.DeathDate.IsValid() &&
+        person.DeathDate.ToTimelineCoordinate() >= person.BirthDate.ToTimelineCoordinate()));
+
+  private static bool IsSamePerson(Personality left, Personality right)
+  {
+    if (!string.Equals(
+          NormalizePersonName(left.FullName),
+          NormalizePersonName(right.FullName),
+          StringComparison.CurrentCultureIgnoreCase) ||
+        left.BirthDate is null ||
+        right.BirthDate is null ||
+        left.BirthDate.Year != right.BirthDate.Year)
+      return false;
+
+    return left.BirthDate.IsYearOnly ||
+      right.BirthDate.IsYearOnly ||
+      (left.BirthDate.Month == right.BirthDate.Month &&
+        left.BirthDate.Day == right.BirthDate.Day);
+  }
+
+  private static string NormalizePersonName(string name) =>
+    string.Join(' ', name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+  private bool SavePersonalities() => SavePersonalities(_personalities);
+
+  private bool SavePersonalities(IReadOnlyCollection<Personality> people)
   {
     if (!_storageAvailable)
     {
       SetStorageStatus("storageDisabled");
-      return;
+      return false;
     }
 
     try
     {
       Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_dataPath)!);
-      var json = JsonSerializer.Serialize(_personalities, new JsonSerializerOptions { WriteIndented = true });
+      var json = JsonSerializer.Serialize(people, new JsonSerializerOptions { WriteIndented = true });
       File.WriteAllText(_dataPath, json);
       SetStorageStatus("storageSaved");
+      return true;
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
@@ -587,6 +762,7 @@ public partial class MainWindow : Window
         Text("saveErrorTitle"),
         MessageBoxButton.OK,
         MessageBoxImage.Error);
+      return false;
     }
   }
 
@@ -595,6 +771,7 @@ public partial class MainWindow : Window
     PeopleCountText.Text = Text(
       _personalities.Count == 1 ? "personSingular" : "personPlural",
       _personalities.Count.ToString(CultureInfo.CurrentCulture));
+    ClearTimelineButton.IsEnabled = _personalities.Count > 0;
   }
 
   private void UpdateZoomLabels()
@@ -613,6 +790,9 @@ public partial class MainWindow : Window
     WikipediaSearchLabelText.Text = Text("wikiSearchLabel");
     WikipediaSearchTextBox.ToolTip = Text("wikiSearchPlaceholder");
     WikipediaSearchButtonText.Text = Text("wikiSearchButton");
+    ImportPeopleButton.Content = Text("importPeople");
+    ExportPeopleButton.Content = Text("exportPeople");
+    ClearTimelineButton.Content = Text("clearTimeline");
     AppSubtitleText.Text = Text("appSubtitle");
     AddPersonText.Text = Text("addPerson");
     MainHeadingText.Text = Text("mainHeading");

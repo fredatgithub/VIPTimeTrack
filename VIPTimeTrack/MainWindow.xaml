@@ -161,23 +161,62 @@
                            Margin="0,4,0,0" />
             </StackPanel>
 
-            <Border Grid.Column="1"
-                    Background="White"
-                    BorderBrush="#E8EAF0"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="14,10"
-                    VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" Fill="#6658D3" VerticalAlignment="Center" />
-                    <TextBlock x:Name="PeopleCountText"
-                               Text="0 personnalité"
-                               Foreground="#515B70"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Margin="8,0,0,0" />
-                </StackPanel>
-            </Border>
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button x:Name="ImportPeopleButton"
+                        Click="ImportPeople_Click"
+                        Content="Importer"
+                        Background="White"
+                        Foreground="#6658D3"
+                        BorderBrush="#DCD9F7"
+                        BorderThickness="1"
+                        Padding="13,10"
+                        Margin="0,0,8,0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand" />
+                <Button x:Name="ExportPeopleButton"
+                        Click="ExportPeople_Click"
+                        Content="Exporter"
+                        Background="White"
+                        Foreground="#6658D3"
+                        BorderBrush="#DCD9F7"
+                        BorderThickness="1"
+                        Padding="13,10"
+                        Margin="0,0,10,0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand" />
+                <Button x:Name="ClearTimelineButton"
+                        Click="ClearTimeline_Click"
+                        Content="Effacer la frise"
+                        IsEnabled="False"
+                        Background="#FFF9FA"
+                        Foreground="#A94358"
+                        BorderBrush="#F0D8DE"
+                        BorderThickness="1"
+                        Padding="13,10"
+                        Margin="0,0,10,0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand" />
+                <Border Background="White"
+                        BorderBrush="#E8EAF0"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="14,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="#6658D3" VerticalAlignment="Center" />
+                        <TextBlock x:Name="PeopleCountText"
+                                   Text="0 personnalité"
+                                   Foreground="#515B70"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="8,0,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
 
         <Border Grid.Row="2"
