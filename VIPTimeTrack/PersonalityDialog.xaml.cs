@@ -9,8 +9,8 @@ public partial class PersonalityDialog : Window
   public string FirstName { get; private set; } = string.Empty;
   public string LastName { get; private set; } = string.Empty;
   public string Domain { get; private set; } = string.Empty;
-  public int BirthYear { get; private set; }
-  public int? DeathYear { get; private set; }
+  public HistoricalDate BirthDate { get; private set; } = new();
+  public HistoricalDate? DeathDate { get; private set; }
 
   public PersonalityDialog(UiLanguage language)
   {
@@ -38,43 +38,53 @@ public partial class PersonalityDialog : Window
       return;
     }
 
-    if (!int.TryParse(BirthYearTextBox.Text.Trim(), out var birthYear) ||
-        birthYear is < -10000 or > 9999 ||
-        birthYear == 0)
+    if (!BirthDatePicker.TryGetDate(out var birthDate) || birthDate is null)
     {
-      ShowValidation("birthInvalid");
-      BirthYearTextBox.Focus();
+      ShowValidation("birthDateInvalid");
+      BirthDatePicker.FocusDay();
       return;
     }
 
-    int? deathYear = null;
-    var deathYearText = DeathYearTextBox.Text.Trim();
-    if (deathYearText.Length > 0)
+    if (!DeathDatePicker.TryGetDate(out var deathDate))
     {
-      if (!int.TryParse(deathYearText, out var parsedDeathYear) ||
-          parsedDeathYear is < -10000 or > 9999 ||
-          parsedDeathYear == 0)
-      {
-        ShowValidation("deathInvalid");
-        DeathYearTextBox.Focus();
-        return;
-      }
+      ShowValidation("deathDateInvalid");
+      DeathDatePicker.FocusDay();
+      return;
+    }
 
-      if (parsedDeathYear < birthYear)
-      {
-        ShowValidation("deathBeforeBirth");
-        DeathYearTextBox.Focus();
-        return;
-      }
+    var todayCoordinate = new HistoricalDate
+    {
+      Day = DateTime.Today.Day,
+      Month = DateTime.Today.Month,
+      Year = DateTime.Today.Year
+    }.ToTimelineCoordinate();
+    if (birthDate.ToTimelineCoordinate() > todayCoordinate)
+    {
+      ShowValidation("birthDateFuture");
+      BirthDatePicker.FocusDay();
+      return;
+    }
 
-      deathYear = parsedDeathYear;
+    if (deathDate is not null &&
+        deathDate.ToTimelineCoordinate() < birthDate.ToTimelineCoordinate())
+    {
+      ShowValidation("deathBeforeBirth");
+      DeathDatePicker.FocusDay();
+      return;
+    }
+
+    if (deathDate is not null && deathDate.ToTimelineCoordinate() > todayCoordinate)
+    {
+      ShowValidation("deathDateFuture");
+      DeathDatePicker.FocusDay();
+      return;
     }
 
     FirstName = firstName;
     LastName = lastName;
     Domain = DomainTextBox.Text.Trim();
-    BirthYear = birthYear;
-    DeathYear = deathYear;
+    BirthDate = birthDate;
+    DeathDate = deathDate;
     DialogResult = true;
   }
 
@@ -89,6 +99,8 @@ public partial class PersonalityDialog : Window
     BirthLabelText.Text = LanguageCatalog.Get(_language, "birthLabel");
     DeathLabelText.Text = LanguageCatalog.Get(_language, "deathLabel");
     YearHintText.Text = LanguageCatalog.Get(_language, "yearHint");
+    BirthDatePicker.SetLanguage(_language);
+    DeathDatePicker.SetLanguage(_language);
     CancelButton.Content = LanguageCatalog.Get(_language, "cancel");
     AddButton.Content = LanguageCatalog.Get(_language, "addToTimeline");
   }

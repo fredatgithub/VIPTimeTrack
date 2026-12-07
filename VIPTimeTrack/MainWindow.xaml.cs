@@ -77,8 +77,10 @@ public partial class MainWindow : Window
       FirstName = dialog.FirstName,
       LastName = dialog.LastName,
       Domain = dialog.Domain,
-      BirthYear = dialog.BirthYear,
-      DeathYear = dialog.DeathYear
+      BirthDate = dialog.BirthDate,
+      DeathDate = dialog.DeathDate,
+      BirthYear = dialog.BirthDate.Year,
+      DeathYear = dialog.DeathDate?.Year
     };
 
     _personalities.Add(personality);
@@ -86,7 +88,9 @@ public partial class MainWindow : Window
     SavePersonalities();
     RenderTimeline();
 
-    var centerYear = (personality.BirthYear + (personality.DeathYear ?? DateTime.Now.Year)) / 2d;
+    var birthCoordinate = dialog.BirthDate.ToTimelineCoordinate();
+    var deathCoordinate = Math.Min(dialog.DeathDate?.ToTimelineCoordinate() ?? GetTodayCoordinate(), GetTodayCoordinate());
+    var centerYear = (birthCoordinate + deathCoordinate) / 2d;
     Dispatcher.BeginInvoke(new Action(() => ScrollToYear(centerYear)));
   }
 
@@ -162,18 +166,17 @@ public partial class MainWindow : Window
       TimelineCanvas.Children.Clear();
       _pixelsPerYear = ZoomLevels[_zoomIndex];
 
-      var today = DateTime.Today;
-      var currentYear = today.Year;
-      var todayCoordinate = currentYear +
-        (today.DayOfYear - 1d) / (DateTime.IsLeapYear(currentYear) ? 366 : 365);
+      var currentYear = DateTime.Today.Year;
+      var todayCoordinate = GetTodayCoordinate();
       var visiblePeople = _personalities
-        .Where(person => person.BirthYear <= currentYear)
-        .OrderBy(person => person.BirthYear)
+        .Where(person => person.BirthDate is not null &&
+          person.BirthDate.ToTimelineCoordinate() <= todayCoordinate)
+        .OrderBy(person => person.BirthDate!.ToTimelineCoordinate())
         .ThenBy(person => person.FullName, StringComparer.CurrentCultureIgnoreCase)
         .ToList();
       var startYear = visiblePeople.Count == 0
         ? todayCoordinate - 125
-        : visiblePeople.Min(person => person.BirthYear) - 25d;
+        : visiblePeople.Min(person => person.BirthDate!.ToTimelineCoordinate()) - 25d;
       var endYear = todayCoordinate;
 
       var minimumSpan = Math.Max(150d, TimelineScrollViewer.ViewportWidth / _pixelsPerYear);
@@ -184,13 +187,13 @@ public partial class MainWindow : Window
 
       _timelineStartYear = startYear;
       var timelineWidth = Math.Max(1, (endYear - startYear) * _pixelsPerYear);
-      var lanes = AssignLanes(visiblePeople, _pixelsPerYear, currentYear, todayCoordinate);
+      var lanes = AssignLanes(visiblePeople, _pixelsPerYear, todayCoordinate);
       var timelineHeight = Math.Max(220, 92 + lanes.Count * 78);
       TimelineCanvas.Width = timelineWidth;
       TimelineCanvas.Height = timelineHeight;
 
       DrawYearScale(startYear, endYear, timelineHeight, currentYear, todayCoordinate);
-      DrawPersonalities(startYear, lanes, visiblePeople, currentYear, todayCoordinate);
+      DrawPersonalities(startYear, lanes, visiblePeople, todayCoordinate);
 
       if (visiblePeople.Count == 0)
       {
@@ -281,21 +284,23 @@ public partial class MainWindow : Window
     double startYear,
     IReadOnlyList<int> lanes,
     IReadOnlyList<Personality> people,
-    int currentYear,
     double todayCoordinate)
   {
     for (var index = 0; index < people.Count; index++)
     {
       var person = people[index];
       var color = PersonBrushes[index % PersonBrushes.Length];
-      var birthX = (person.BirthYear - startYear) * _pixelsPerYear;
-      var endYear = GetVisibleLifeEnd(person, currentYear, todayCoordinate);
-      var lifeWidth = Math.Max(8, (endYear - person.BirthYear) * _pixelsPerYear);
+      var birthDate = person.BirthDate!;
+      var birthCoordinate = birthDate.ToTimelineCoordinate();
+      var birthX = (birthCoordinate - startYear) * _pixelsPerYear;
+      var endCoordinate = GetVisibleLifeEnd(person, todayCoordinate);
+      var lifeWidth = Math.Max(8, (endCoordinate - birthCoordinate) * _pixelsPerYear);
       var rowY = 84 + lanes[index] * 78;
-      var endLabel = person.DeathYear is null || person.DeathYear >= currentYear
+      var endLabel = person.DeathDate is null ||
+        person.DeathDate.ToTimelineCoordinate() >= todayCoordinate
         ? Text("today")
-        : FormatYear(person.DeathYear.Value);
-      var tooltip = $"{person.FullName}\n{FormatYear(person.BirthYear)} – {endLabel}" +
+        : FormatDate(person.DeathDate);
+      var tooltip = $"{person.FullName}\n{FormatDate(birthDate)} – {endLabel}" +
         (string.IsNullOrWhiteSpace(person.Domain) ? string.Empty : $"\n{person.Domain}");
 
       var name = new TextBlock
@@ -317,7 +322,7 @@ public partial class MainWindow : Window
       var details = new TextBlock
       {
         Text = string.IsNullOrWhiteSpace(person.Domain)
-          ? $"{FormatYear(person.BirthYear)} – {endLabel}"
+          ? $"{FormatDate(birthDate)} – {endLabel}"
           : person.Domain,
         Width = 180,
         TextTrimming = TextTrimming.CharacterEllipsis,
@@ -379,7 +384,6 @@ public partial class MainWindow : Window
   private List<int> AssignLanes(
     IReadOnlyList<Personality> people,
     double pixelsPerYear,
-    int currentYear,
     double todayCoordinate)
   {
     var laneEnds = new List<double>();
@@ -388,10 +392,11 @@ public partial class MainWindow : Window
 
     foreach (var person in people)
     {
+      var birthCoordinate = person.BirthDate!.ToTimelineCoordinate();
       var end = Math.Max(
-        GetVisibleLifeEnd(person, currentYear, todayCoordinate),
-        person.BirthYear + labelWidthInYears);
-      var lane = laneEnds.FindIndex(laneEnd => person.BirthYear > laneEnd);
+        GetVisibleLifeEnd(person, todayCoordinate),
+        birthCoordinate + labelWidthInYears);
+      var lane = laneEnds.FindIndex(laneEnd => birthCoordinate > laneEnd);
       if (lane < 0)
       {
         lane = laneEnds.Count;
@@ -439,12 +444,22 @@ public partial class MainWindow : Window
     {
       var json = File.ReadAllText(_dataPath);
       var loadedPeople = JsonSerializer.Deserialize<List<Personality>>(json) ?? [];
-      _personalities.AddRange(loadedPeople.Where(person =>
-        person is not null &&
-        !string.IsNullOrWhiteSpace(person.FullName) &&
-        person.BirthYear != 0 &&
-        person.BirthYear is >= -10000 and <= 9999 &&
-        (person.DeathYear is null || person.DeathYear >= person.BirthYear)));
+      foreach (var person in loadedPeople)
+      {
+        if (person is null)
+          continue;
+
+        person.MigrateLegacyDates();
+        if (string.IsNullOrWhiteSpace(person.FullName) ||
+            person.BirthDate is null ||
+            !person.BirthDate.IsValid() ||
+            (person.DeathDate is not null &&
+              (!person.DeathDate.IsValid() ||
+                person.DeathDate.ToTimelineCoordinate() < person.BirthDate.ToTimelineCoordinate())))
+          continue;
+
+        _personalities.Add(person);
+      }
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
     {
@@ -669,16 +684,56 @@ public partial class MainWindow : Window
       .DefaultIfEmpty(TickIntervals[^1])
       .First();
 
-  private static double GetVisibleLifeEnd(Personality person, int currentYear, double todayCoordinate)
+  private static double GetVisibleLifeEnd(Personality person, double todayCoordinate)
   {
-    if (person.DeathYear is null || person.DeathYear >= currentYear)
+    if (person.DeathDate is null)
       return todayCoordinate;
 
-    return Math.Max(person.BirthYear, person.DeathYear.Value);
+    return Math.Min(person.DeathDate.ToTimelineCoordinate(), todayCoordinate);
+  }
+
+  private static double GetTodayCoordinate()
+  {
+    var today = DateTime.Today;
+    return new HistoricalDate
+    {
+      Day = today.Day,
+      Month = today.Month,
+      Year = today.Year
+    }.ToTimelineCoordinate();
   }
 
   private string FormatYear(int year) => year <= 0
     ? Text("bcYear", year == 0 ? 1 : Math.Abs(year))
+    : year.ToString(CultureInfo.CurrentCulture);
+
+  private string FormatDate(HistoricalDate date)
+  {
+    if (date.IsYearOnly)
+      return FormatHistoricalYear(date.Year);
+
+    var cultureName = _language switch
+    {
+      UiLanguage.French => "fr-FR",
+      UiLanguage.English => "en-US",
+      UiLanguage.Spanish => "es-ES",
+      UiLanguage.German => "de-DE",
+      _ => "fr-FR"
+    };
+    var month = CultureInfo.GetCultureInfo(cultureName).DateTimeFormat.GetMonthName(date.Month);
+    var year = FormatHistoricalYear(date.Year);
+
+    return _language switch
+    {
+      UiLanguage.English => $"{month} {date.Day}, {year}",
+      UiLanguage.Spanish => $"{date.Day} de {month} de {year}",
+      UiLanguage.German => $"{date.Day}. {month} {year}",
+      _ => $"{date.Day} {month} {year}"
+    };
+  }
+
+  private string FormatHistoricalYear(int year) => year < 0
+    ? Text("bcYear", Math.Abs(year))
     : year.ToString(CultureInfo.CurrentCulture);
 
   private string Text(string key, params object[] arguments) =>

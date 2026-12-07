@@ -2,7 +2,8 @@
 
 Application WPF pour placer des personnalités sur une frise chronologique.
 
-- Ajoutez une personnalité avec son prénom, son nom et ses années de naissance et, si elle est connue, de décès. Une année négative représente une date avant J.-C.
+- Ajoutez une personnalité avec son prénom, son nom et ses dates de naissance et, si elle est connue, de décès. Choisissez le jour et le mois, puis saisissez l'année ; une année négative représente une date avant J.-C.
+- Les anciennes fiches contenant seulement une année sont conservées et restent affichées avec cette précision.
 - Zoomez avec les boutons `+` et `−`, ou avec `Ctrl` + molette. Les graduations s'adaptent du siècle à l'année.
 - La frise s'arrête à aujourd'hui : aucune graduation future n'est affichée et les vies dépassant cette date sont tronquées.
 - Choisissez Français, anglais, espagnol ou allemand dans le menu de langue ; ce choix est mémorisé.

@@ -1,8 +1,9 @@
 <Window x:Class="VIPTimeTrack.PersonalityDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VIPTimeTrack"
         Title="Ajouter une personnalité"
-        Width="500"
+        Width="620"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -40,7 +41,7 @@
                    FontWeight="Bold" />
         <TextBlock x:Name="DialogSubtitleText"
                    Grid.Row="1"
-                   Text="Renseignez son nom et ses années de vie pour la placer sur la frise."
+                   Text="Renseignez son prénom, son nom et ses dates de naissance et de décès pour la placer sur la frise."
                    Foreground="#778197"
                    FontSize="12"
                    TextWrapping="Wrap"
@@ -74,12 +75,12 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock x:Name="BirthLabelText" Text="Année de naissance *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <TextBox x:Name="BirthYearTextBox" MaxLength="5" />
+                <TextBlock x:Name="BirthLabelText" Text="Date de naissance *" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <local:HistoricalDatePicker x:Name="BirthDatePicker" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock x:Name="DeathLabelText" Text="Année de décès" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
-                <TextBox x:Name="DeathYearTextBox" MaxLength="5" />
+                <TextBlock x:Name="DeathLabelText" Text="Date de décès" Foreground="#414B60" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <local:HistoricalDatePicker x:Name="DeathDatePicker" />
             </StackPanel>
         </Grid>
         <TextBlock x:Name="YearHintText"
