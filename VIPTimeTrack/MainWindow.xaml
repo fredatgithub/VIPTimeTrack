@@ -75,6 +75,7 @@
                               Height="34"
                               SelectedIndex="0"
                               ToolTip="Langue">
+                                <Setter Property="Background" Value="White" />
                         <ComboBoxItem Content="Français" Tag="fr" />
                         <ComboBoxItem Content="English" Tag="en" />
                         <ComboBoxItem Content="Español" Tag="es" />
