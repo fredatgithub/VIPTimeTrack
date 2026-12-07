@@ -1,5 +1,7 @@
 # VIP Time Track
 
+![Exemple de l’application](sample_2026-12-07_18-27-39.png)
+
 Application WPF pour placer des personnalités sur une frise chronologique.
 
 - Ajoutez une personnalité avec son prénom, son nom et ses dates de naissance et, si elle est connue, de décès. Choisissez le jour et le mois, puis saisissez l'année ; une année négative représente une date avant J.-C.
